@@ -3,555 +3,282 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planejamento da Casa — Controle de Itens e Orçamento</title>
-
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS via CDN -->
+  <title>Planejamento da Casa</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              slate: '#18181B',
-              red: '#b20000',
-              redDark: '#8f0000',
-              redLight: '#fef2f2',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- Supabase JS v2 via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
+    :root {
+      --primary: #b20000;
+      --primary-hover: #8f0000;
+    }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: beige;
-      color: #0F172A;
-      -webkit-font-smoothing: antialiased;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: #f5f5dc;
+      color: #111827;
     }
-
-    /* Scrollbar discreta para filtros horizontais no mobile */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
     }
-
-    /* Animação sutil para modais e toasts */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .tab-active {
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
     }
-    .animate-fade-in {
-      animation: fadeIn 0.2s ease-out forwards;
+    .modal-backdrop {
+      background-color: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(2px);
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#f5f5dc] text-[#0F172A] flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- =========================================================
-       HEADER FIXO E MINIMALISTA
-  ========================================================== -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3.5 gap-3">
-        <!-- Logo e Título -->
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-[#b20000] text-white flex items-center justify-center shrink-0 shadow-xs">
-              <i data-lucide="home" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h1 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 leading-tight">
-                Planejamento da Casa
-              </h1>
-              <div id="sync-status" class="flex items-center gap-1.5 text-xs text-zinc-500 mt-0.5">
-                <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                <span id="sync-text">Inicializando...</span>
-              </div>
-            </div>
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-[#b20000] text-white flex items-center justify-center shrink-0">
+          <i data-lucide="home" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">Planejamento da Casa</h1>
+            <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+              <span id="sync-text">Conectando...</span>
+            </span>
           </div>
-
-          <!-- Botão "+ Novo Item" no mobile (acesso rápido) -->
-          <button
-            type="button"
-            onclick="openItemModal()"
-            class="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#b20000] text-white text-xs font-medium hover:bg-[#8f0000] transition shadow-sm"
-          >
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Novo</span>
-          </button>
+          <p class="text-xs text-gray-500">Controle compartilhado de itens e orçamento</p>
         </div>
+      </div>
 
-        <!-- Ações do Header -->
-        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-          <button
-            type="button"
-            onclick="openModal('modal-guide')"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-medium hover:bg-slate-50 transition"
-          >
-            <i data-lucide="help-circle" class="w-4 h-4 text-slate-500"></i>
-            <span>Como usar</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="exportCSV()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-medium hover:bg-slate-50 transition"
-            title="Baixar lista atualizada em CSV"
-          >
-            <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
-            <span class="hidden md:inline">Exportar CSV</span>
-            <span class="md:hidden">CSV</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="openModal('modal-restore')"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:text-slate-900 transition"
-            title="Restaurar os 48 itens originais da planilha"
-          >
-            <i data-lucide="rotate-ccw" class="w-4 h-4 text-slate-400"></i>
-            <span class="hidden lg:inline">Restaurar Padrão</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="openItemModal()"
-            class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#b20000] text-white text-sm font-medium hover:bg-[#8f0000] transition shadow-sm"
-          >
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Novo Item</span>
-          </button>
-        </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Exportar CSV</span>
+        </button>
+        <button id="btn-restore-defaults" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>Restaurar Padrão</span>
+        </button>
+        <button id="btn-open-new" type="button" class="btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Novo Item</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- =========================================================
-       CONTEÚDO PRINCIPAL
-  ========================================================== -->
+  <!-- Main -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- 1. DASHBOARD DE KPIS (RESUMO DO ORÇAMENTO) -->
-    <section aria-label="Resumo do Orçamento" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- KPI 1: Total Previsto -->
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Previsto</span>
-          <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
-            <i data-lucide="calculator" class="w-4 h-4"></i>
-          </div>
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs font-medium uppercase tracking-wider">
+          <span>Total Previsto</span>
+          <i data-lucide="calculator" class="w-4 h-4 text-gray-400"></i>
         </div>
-        <div id="kpi-previsto" class="mt-3 text-2xl font-bold text-slate-900 tracking-tight">R$ 0,00</div>
-        <p class="mt-1 text-xs text-slate-500">Soma dos valores estimados</p>
+        <p id="kpi-previsto" class="mt-2 text-2xl font-bold text-gray-900">R$ 0,00</p>
       </div>
 
-      <!-- KPI 2: Total Já Pago -->
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Já Pago</span>
-          <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
-            <i data-lucide="wallet" class="w-4 h-4"></i>
-          </div>
+      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs font-medium uppercase tracking-wider">
+          <span>Total Já Pago</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
         </div>
-        <div id="kpi-pago" class="mt-3 text-2xl font-bold text-emerald-700 tracking-tight">R$ 0,00</div>
-        <p class="mt-1 text-xs text-slate-500">Investimento já realizado</p>
+        <p id="kpi-pago" class="mt-2 text-2xl font-bold text-emerald-700">R$ 0,00</p>
       </div>
 
-      <!-- KPI 3: Falta Comprar -->
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Falta Comprar</span>
-          <div class="w-8 h-8 rounded-lg bg-red-50 text-[#b20000] flex items-center justify-center">
-            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-          </div>
+      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs font-medium uppercase tracking-wider">
+          <span>Falta Comprar</span>
+          <i data-lucide="wallet" class="w-4 h-4 text-[#b20000]"></i>
         </div>
-        <div id="kpi-falta" class="mt-3 text-2xl font-bold text-slate-900 tracking-tight">R$ 0,00</div>
-        <p class="mt-1 text-xs text-slate-500">Previsto menos o já pago</p>
+        <p id="kpi-falta" class="mt-2 text-2xl font-bold text-[#b20000]">R$ 0,00</p>
       </div>
 
-      <!-- KPI 4: Progresso dos Itens -->
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Progresso dos Itens</span>
-          <span id="kpi-progresso-pct" class="text-xs font-semibold text-[#b20000] bg-red-50 px-2 py-0.5 rounded-full">0%</span>
+      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs font-medium uppercase tracking-wider">
+          <span>Progresso</span>
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-gray-400"></i>
         </div>
-        <div class="mt-2.5 flex items-baseline gap-1.5">
-          <span id="kpi-progresso-sim" class="text-2xl font-bold text-slate-900">0</span>
-          <span id="kpi-progresso-total" class="text-sm font-medium text-slate-500">de 0 itens</span>
+        <div class="mt-2 flex items-baseline justify-between">
+          <p id="kpi-progresso-pct" class="text-2xl font-bold text-gray-900">0%</p>
+          <span id="kpi-progresso-count" class="text-xs text-gray-500">0 de 0 itens</span>
         </div>
-        <div class="mt-2.5 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-          <div id="kpi-progresso-bar" class="bg-[#b20000] h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <div id="kpi-progresso-detalhe" class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
-          <span>Sim: 0</span>
-          <span>Parcial: 0</span>
-          <span>Não: 0</span>
+        <div class="mt-2 w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+          <div id="kpi-progresso-bar" class="bg-[#b20000] h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
     </section>
 
-    <!-- 2. NAVEGAÇÃO ENTRE ABAS (LISTA VS RESUMO DO ORÇAMENTO) -->
-    <div class="flex items-center justify-between border-b border-slate-200">
-      <nav class="flex gap-6" aria-label="Visualizações">
-        <button
-          id="tab-lista"
-          type="button"
-          onclick="switchTab('lista')"
-          class="pb-3 text-sm font-semibold border-b-2 border-[#b20000] text-slate-900 flex items-center gap-2 transition"
-        >
+    <!-- Tabs -->
+    <div class="border-b border-gray-200">
+      <nav class="flex gap-6" aria-label="Abas">
+        <button id="tab-btn-lista" type="button" class="tab-active pb-3 text-sm font-semibold inline-flex items-center gap-2 transition">
           <i data-lucide="list-checks" class="w-4 h-4"></i>
           <span>Lista da Casa</span>
+          <span id="badge-total-itens" class="px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-700">0</span>
         </button>
-        <button
-          id="tab-resumo"
-          type="button"
-          onclick="switchTab('resumo')"
-          class="pb-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition"
-        >
+        <button id="tab-btn-resumo" type="button" class="pb-3 text-sm font-medium text-gray-500 hover:text-gray-800 inline-flex items-center gap-2 transition">
           <i data-lucide="pie-chart" class="w-4 h-4"></i>
           <span>Resumo do Orçamento</span>
         </button>
       </nav>
-      <span id="items-count-badge" class="hidden sm:inline-block text-xs font-medium text-slate-500 pb-3">
-        Carregando itens...
-      </span>
     </div>
 
-    <!-- =========================================================
-         ABA 1: LISTA DA CASA (BUSCA, FILTROS, TABELA E CARDS)
-    ========================================================== -->
-    <section id="view-lista" class="space-y-4">
-      <!-- Barra de Filtros e Busca -->
-      <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
-        <!-- Linha 1: Busca + Selects -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <!-- Campo de Busca -->
-          <div class="md:col-span-5 relative">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input
-              id="filter-search"
-              type="text"
-              placeholder="Buscar por item ou observação..."
-              class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-slate-400 transition"
-              oninput="renderAll()"
-            />
-          </div>
-
-          <!-- Filtro Prioridade -->
-          <div class="md:col-span-2">
-            <select
-              id="filter-prioridade"
-              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-slate-400 transition"
-              onchange="renderAll()"
-            >
-              <option value="Todas">Prioridade: Todas</option>
-              <option value="Essencial">Essencial</option>
-              <option value="Importante">Importante</option>
-              <option value="Pode esperar">Pode esperar</option>
-            </select>
-          </div>
-
-          <!-- Filtro Status -->
-          <div class="md:col-span-2">
-            <select
-              id="filter-status"
-              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-slate-400 transition"
-              onchange="renderAll()"
-            >
-              <option value="Todos">Já tem?: Todos</option>
-              <option value="Não">Não</option>
-              <option value="Parcial">Parcial</option>
-              <option value="Sim">Sim</option>
-            </select>
-          </div>
-
-          <!-- Ordenação -->
-          <div class="md:col-span-3">
-            <select
-              id="filter-sort"
-              class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-slate-400 transition"
-              onchange="renderAll()"
-            >
-              <option value="comodo">Ordenar por: Cômodo</option>
-              <option value="prioridade">Ordenar por: Prioridade</option>
-              <option value="nome">Ordenar por: Nome (A-Z)</option>
-              <option value="valorDesc">Ordenar por: Maior Valor Previsto</option>
-              <option value="valorAsc">Ordenar por: Menor Valor Previsto</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Linha 2: Pills de Cômodos -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1" id="room-pills">
-          <!-- Renderizado dinamicamente via JS -->
-        </div>
+    <!-- Tab 1: Lista da Casa -->
+    <section id="tab-lista" class="space-y-4">
+      <div id="loading-state" class="bg-white border border-gray-200 rounded-xl p-10 text-center text-gray-500 text-sm">
+        Carregando itens...
       </div>
 
-      <!-- Estado de Carregamento -->
-      <div id="loading-state" class="bg-white rounded-xl border border-slate-200 p-12 text-center">
-        <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 text-slate-600 mb-3 animate-spin">
-          <i data-lucide="loader-2" class="w-5 h-5"></i>
-        </div>
-        <p class="text-sm font-medium text-slate-700">Sincronizando dados da casa...</p>
+      <div id="empty-state" class="hidden bg-white border border-gray-200 rounded-xl p-10 text-center">
+        <i data-lucide="inbox" class="w-10 h-10 text-gray-300 mx-auto mb-3"></i>
+        <p class="text-sm font-medium text-gray-700">Nenhum item cadastrado ainda.</p>
+        <p class="text-xs text-gray-500 mt-1">Clique em "Novo Item" ou em "Restaurar Padrão" para começar.</p>
       </div>
 
-      <!-- Estado Vazio (sem resultados no filtro) -->
-      <div id="empty-state" class="hidden bg-white rounded-xl border border-slate-200 p-12 text-center">
-        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-400 mb-3">
-          <i data-lucide="search-x" class="w-6 h-6"></i>
-        </div>
-        <h3 class="text-sm font-semibold text-slate-900">Nenhum item encontrado</h3>
-        <p class="text-xs text-slate-500 mt-1">Tente ajustar os filtros ou adicione um novo item à lista.</p>
-        <button
-          type="button"
-          onclick="clearFilters()"
-          class="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
-        >
-          <i data-lucide="x" class="w-3.5 h-3.5"></i>
-          Limpar filtros
-        </button>
-      </div>
-
-      <!-- Visualização Desktop: Tabela Limpa -->
-      <div id="desktop-table-wrapper" class="hidden md:block bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+      <!-- Desktop Table -->
+      <div id="desktop-table-wrap" class="hidden md:block bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 <th class="py-3 px-4">Cômodo</th>
-                <th class="py-3 px-4">Item e Observações</th>
+                <th class="py-3 px-4">Item</th>
                 <th class="py-3 px-4">Qtd.</th>
                 <th class="py-3 px-4">Prioridade</th>
                 <th class="py-3 px-4">Já tem?</th>
                 <th class="py-3 px-4 text-right">Previsto</th>
                 <th class="py-3 px-4 text-right">Pago</th>
+                <th class="py-3 px-4">Observações</th>
                 <th class="py-3 px-4 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody id="table-body" class="divide-y divide-slate-100 text-sm">
-              <!-- Linhas renderizadas via JS -->
-            </tbody>
+            <tbody id="items-tbody" class="divide-y divide-gray-100 text-sm"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Visualização Mobile: Cards práticos para compras -->
-      <div id="mobile-cards-wrapper" class="md:hidden space-y-3">
-        <!-- Cards renderizados via JS -->
-      </div>
+      <!-- Mobile Cards -->
+      <div id="mobile-cards-wrap" class="md:hidden space-y-3"></div>
     </section>
 
-    <!-- =========================================================
-         ABA 2: RESUMO DO ORÇAMENTO (CÔMODO, PRIORIDADE E ORIENTAÇÕES)
-    ========================================================== -->
-    <section id="view-resumo" class="hidden space-y-6">
-      <!-- Tabela Resumida por Cômodo -->
-      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-semibold text-slate-900">Resumo por Cômodo</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Acompanhe a quantidade de itens, progresso e valores por ambiente</p>
+    <!-- Tab 2: Resumo do Orçamento -->
+    <section id="tab-resumo" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Por Cômodo -->
+        <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-gray-200 flex items-center gap-2">
+            <i data-lucide="layout-grid" class="w-4 h-4 text-[#b20000]"></i>
+            <h2 class="text-sm font-semibold text-gray-900">Resumo por Cômodo</h2>
           </div>
-          <i data-lucide="layout-grid" class="w-4 h-4 text-slate-400"></i>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase">
+                  <th class="py-2.5 px-4">Cômodo</th>
+                  <th class="py-2.5 px-4 text-center">Comprados</th>
+                  <th class="py-2.5 px-4 text-right">Previsto</th>
+                  <th class="py-2.5 px-4 text-right">Pago</th>
+                </tr>
+              </thead>
+              <tbody id="summary-comodo-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th class="py-3 px-5">Cômodo</th>
-                <th class="py-3 px-4 text-center">Qtd. Itens</th>
-                <th class="py-3 px-4 text-center">Concluídos</th>
-                <th class="py-3 px-4 text-right">Previsto</th>
-                <th class="py-3 px-4 text-right">Pago</th>
-                <th class="py-3 px-5 text-right">Falta Comprar</th>
-              </tr>
-            </thead>
-            <tbody id="resumo-comodos-tbody" class="divide-y divide-slate-100 text-sm">
-              <!-- Renderizado via JS -->
-            </tbody>
-          </table>
+
+        <!-- Por Prioridade -->
+        <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-gray-200 flex items-center gap-2">
+            <i data-lucide="flag" class="w-4 h-4 text-[#b20000]"></i>
+            <h2 class="text-sm font-semibold text-gray-900">Resumo por Prioridade</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase">
+                  <th class="py-2.5 px-4">Prioridade</th>
+                  <th class="py-2.5 px-4 text-center">Comprados</th>
+                  <th class="py-2.5 px-4 text-right">Previsto</th>
+                  <th class="py-2.5 px-4 text-right">Pago</th>
+                </tr>
+              </thead>
+              <tbody id="summary-prioridade-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <!-- Tabela Resumida por Prioridade -->
-      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-semibold text-slate-900">Resumo por Prioridade</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Priorize os itens essenciais antes de avançar para os demais</p>
-          </div>
-          <i data-lucide="layers" class="w-4 h-4 text-slate-400"></i>
+      <!-- Orientações -->
+      <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+          <i data-lucide="info" class="w-4 h-4 text-[#b20000]"></i>
+          <h2 class="text-sm font-semibold text-gray-900">Como usar o planejamento</h2>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th class="py-3 px-5">Prioridade</th>
-                <th class="py-3 px-4 text-center">Qtd. Itens</th>
-                <th class="py-3 px-4 text-center">Concluídos</th>
-                <th class="py-3 px-4 text-right">Previsto</th>
-                <th class="py-3 px-4 text-right">Pago</th>
-                <th class="py-3 px-5 text-right">Falta Comprar</th>
-              </tr>
-            </thead>
-            <tbody id="resumo-prioridades-tbody" class="divide-y divide-slate-100 text-sm">
-              <!-- Renderizado via JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Card com as 4 Orientações Originais da Planilha -->
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-        <div class="flex items-center gap-2 mb-4">
-          <div class="w-8 h-8 rounded-lg bg-red-50 text-[#b20000] flex items-center justify-center">
-            <i data-lucide="compass" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h2 class="text-sm font-semibold text-slate-900">Orientações de Planejamento</h2>
-            <p class="text-xs text-slate-500">Diretrizes originais da aba Resumo do orçamento</p>
-          </div>
-        </div>
-        <ol class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-700">
-          <li class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-100">
-            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">1</span>
-            <span>Preencha os valores previstos e pagos na aba <strong>Lista da casa</strong>.</span>
-          </li>
-          <li class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-100">
-            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">2</span>
-            <span>Marque se já tem o item: <strong>Não</strong>, <strong>Sim</strong> ou <strong>Parcial</strong>.</span>
-          </li>
-          <li class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-100">
-            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">3</span>
-            <span>Comece pelos itens <strong>Essenciais</strong>; deixe os demais para quando couber no orçamento.</span>
-          </li>
-          <li class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-100">
-            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">4</span>
-            <span>Compare preços e considere <strong>itens usados em bom estado</strong>, especialmente móveis e eletrodomésticos.</span>
-          </li>
+        <ol class="list-decimal list-inside space-y-1.5 text-sm text-gray-700">
+          <li>Preencha os valores previstos e pagos na aba Lista da Casa conforme pesquisarem os preços.</li>
+          <li>Clique diretamente no status de cada item para alternar rapidamente entre <strong>Não</strong>, <strong>Parcial</strong> e <strong>Sim</strong>.</li>
+          <li>Comece pelos itens marcados como <strong>Essencial</strong> e deixe os demais para quando couber no orçamento.</li>
+          <li>Compare preços e considere itens usados em bom estado, especialmente móveis e eletrodomésticos.</li>
         </ol>
       </div>
     </section>
 
   </main>
 
-  <!-- Rodapé discreto -->
-  <footer class="mt-auto border-t border-slate-200 bg-white py-4">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>Planejamento da Casa — Controle compartilhado de itens e orçamento</span>
-      <span id="footer-mode" class="text-[11px] text-slate-400"></span>
-    </div>
-  </footer>
-
-  <!-- =========================================================
-       MODAL 1: CRIAR / EDITAR ITEM
-  ========================================================== -->
-  <div id="modal-item" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-fade-in">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
-        <h2 id="modal-item-title" class="text-base font-semibold text-slate-900">Novo Item</h2>
-        <button type="button" onclick="closeModal('modal-item')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+  <!-- Modal Criar / Editar Item -->
+  <div id="item-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl border border-gray-200 w-full max-w-lg max-h-[92vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-bold text-gray-900">Novo Item</h3>
+        <button id="btn-close-modal" type="button" class="p-1 text-gray-400 hover:text-gray-700 rounded-lg">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="item-form" onsubmit="handleSaveItem(event)" class="p-6 space-y-4">
-        <input type="hidden" id="field-id" />
-
-        <!-- Cômodo -->
+      <form id="item-form" class="p-5 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="field-comodo" class="block text-xs font-medium text-slate-700 mb-1">Cômodo *</label>
-            <select
-              id="field-comodo"
-              required
-              onchange="toggleCustomRoomInput()"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
-            >
+            <label for="field-comodo" class="block text-xs font-semibold text-gray-700 mb-1">Cômodo *</label>
+            <select id="field-comodo" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]">
               <option value="Quarto">Quarto</option>
               <option value="Cozinha">Cozinha</option>
               <option value="Banheiro">Banheiro</option>
               <option value="Limpeza">Limpeza</option>
               <option value="Sala">Sala</option>
               <option value="Segurança">Segurança</option>
-              <option value="__outro__">+ Outro cômodo...</option>
+              <option value="Outro">Outro</option>
             </select>
           </div>
-
-          <div id="custom-room-container" class="hidden">
-            <label for="field-comodo-custom" class="block text-xs font-medium text-slate-700 mb-1">Nome do cômodo *</label>
-            <input
-              id="field-comodo-custom"
-              type="text"
-              placeholder="Ex: Varanda, Escritório"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
-            />
-          </div>
-
-          <!-- Quantidade -->
-          <div id="qtd-container">
-            <label for="field-quantidade" class="block text-xs font-medium text-slate-700 mb-1">Quantidade sugerida</label>
-            <input
-              id="field-quantidade"
-              type="text"
-              placeholder="Ex: 1, 2 conjuntos, 4"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
-            />
+          <div>
+            <label for="field-quantidade" class="block text-xs font-semibold text-gray-700 mb-1">Quantidade</label>
+            <input id="field-quantidade" type="text" placeholder="Ex: 1, 2, 1 conjunto" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
           </div>
         </div>
 
-        <!-- Nome do Item -->
         <div>
-          <label for="field-item" class="block text-xs font-medium text-slate-700 mb-1">Item *</label>
-          <input
-            id="field-item"
-            type="text"
-            required
-            placeholder="Ex: Geladeira, Jogo de lençol..."
-            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
-          />
+          <label for="field-item" class="block text-xs font-semibold text-gray-700 mb-1">Nome do Item *</label>
+          <input id="field-item" type="text" required placeholder="Ex: Geladeira, Jogo de lençol..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
         </div>
 
-        <!-- Prioridade e Status -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="field-prioridade" class="block text-xs font-medium text-slate-700 mb-1">Prioridade</label>
-            <select
-              id="field-prioridade"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
-            >
+            <label for="field-prioridade" class="block text-xs font-semibold text-gray-700 mb-1">Prioridade *</label>
+            <select id="field-prioridade" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]">
               <option value="Essencial">Essencial</option>
               <option value="Importante">Importante</option>
               <option value="Pode esperar">Pode esperar</option>
             </select>
           </div>
-
           <div>
-            <label for="field-status" class="block text-xs font-medium text-slate-700 mb-1">Já tem?</label>
-            <select
-              id="field-status"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
-            >
+            <label for="field-status" class="block text-xs font-semibold text-gray-700 mb-1">Já tem? *</label>
+            <select id="field-status" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]">
               <option value="Não">Não</option>
               <option value="Parcial">Parcial</option>
               <option value="Sim">Sim</option>
@@ -559,210 +286,64 @@
           </div>
         </div>
 
-        <!-- Valores (Previsto e Pago) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="field-previsto" class="block text-xs font-medium text-slate-700 mb-1">Valor previsto (R$)</label>
-            <div class="relative">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">R$</span>
-              <input
-                id="field-previsto"
-                type="text"
-                inputmode="decimal"
-                placeholder="0,00"
-                class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
-              />
-            </div>
+            <label for="field-previsto" class="block text-xs font-semibold text-gray-700 mb-1">Valor Previsto (R$)</label>
+            <input id="field-previsto" type="number" step="0.01" min="0" placeholder="0,00" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
           </div>
-
           <div>
-            <label for="field-pago" class="block text-xs font-medium text-slate-700 mb-1">Valor pago (R$)</label>
-            <div class="relative">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">R$</span>
-              <input
-                id="field-pago"
-                type="text"
-                inputmode="decimal"
-                placeholder="0,00"
-                class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
-              />
-            </div>
+            <label for="field-pago" class="block text-xs font-semibold text-gray-700 mb-1">Valor Pago (R$)</label>
+            <input id="field-pago" type="number" step="0.01" min="0" placeholder="0,00" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
           </div>
         </div>
 
-        <!-- Observações -->
         <div>
-          <label for="field-observacoes" class="block text-xs font-medium text-slate-700 mb-1">Observações</label>
-          <textarea
-            id="field-observacoes"
-            rows="3"
-            placeholder="Anotações, links, medidas ou dicas de compra..."
-            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900 resize-none"
-          ></textarea>
+          <label for="field-observacoes" class="block text-xs font-semibold text-gray-700 mb-1">Observações</label>
+          <textarea id="field-observacoes" rows="2" placeholder="Link, modelo, medidas ou anotações..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]"></textarea>
         </div>
 
-        <!-- Botões do Formulário -->
-        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
-          <button
-            type="button"
-            onclick="closeModal('modal-item')"
-            class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
-          >
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-gray-100">
+          <button id="btn-cancel-modal" type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
             Cancelar
           </button>
-          <button
-            id="btn-save-item"
-            type="submit"
-            class="px-5 py-2 rounded-lg bg-[#b20000] text-white text-sm font-medium hover:bg-[#8f0000] transition inline-flex items-center gap-2"
-          >
-            <i data-lucide="check" class="w-4 h-4"></i>
-            <span>Salvar Item</span>
+          <button id="btn-save-item" type="submit" class="btn-primary px-4 py-2 text-sm font-medium rounded-lg transition inline-flex items-center gap-1.5">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Salvar</span>
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL 2: CONFIRMAR EXCLUSÃO
-  ========================================================== -->
-  <div id="modal-delete" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-6 animate-fade-in">
-      <div class="flex items-start gap-4">
-        <div class="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
-          <i data-lucide="trash-2" class="w-5 h-5"></i>
+  <!-- Modal de Confirmação -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl border border-gray-200 w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-red-50 text-[#b20000] flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="text-base font-semibold text-slate-900">Excluir item?</h3>
-          <p id="delete-item-name" class="text-sm text-slate-600 mt-1">
-            Tem certeza que deseja remover este item da lista? Esta ação será sincronizada imediatamente.
-          </p>
+          <h3 id="confirm-title" class="text-sm font-bold text-gray-900">Confirmar ação</h3>
+          <p id="confirm-message" class="text-xs text-gray-600 mt-1"></p>
         </div>
       </div>
-      <div class="mt-6 flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onclick="closeModal('modal-delete')"
-          class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
-        >
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-confirm-cancel" type="button" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
           Cancelar
         </button>
-        <button
-          id="btn-confirm-delete"
-          type="button"
-          onclick="confirmDeleteItem()"
-          class="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition"
-        >
-          Excluir
+        <button id="btn-confirm-ok" type="button" class="btn-primary px-3.5 py-2 text-xs font-medium rounded-lg">
+          Confirmar
         </button>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL 3: RESTAURAR PADRÃO (48 ITENS)
-  ========================================================== -->
-  <div id="modal-restore" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-6 animate-fade-in">
-      <div class="flex items-start gap-4">
-        <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-          <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h3 class="text-base font-semibold text-slate-900">Restaurar lista padrão?</h3>
-          <p class="text-sm text-slate-600 mt-1">
-            Isso vai <strong>limpar todos os registros atuais</strong> e recarregar os <strong>48 itens originais</strong> da planilha com valores em branco.
-          </p>
-        </div>
-      </div>
-      <div class="mt-6 flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onclick="closeModal('modal-restore')"
-          class="px-4 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
-        >
-          Cancelar
-        </button>
-        <button
-          id="btn-confirm-restore"
-          type="button"
-          onclick="restoreDefaultItems()"
-          class="px-4 py-2 rounded-lg bg-[#b20000] text-white text-sm font-medium hover:bg-[#8f0000] transition"
-        >
-          Restaurar 48 itens
-        </button>
-      </div>
-    </div>
-  </div>
+  <!-- Toast -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- =========================================================
-       MODAL 4: GUIA "COMO USAR"
-  ========================================================== -->
-  <div id="modal-guide" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg animate-fade-in overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="book-open" class="w-5 h-5 text-teal-700"></i>
-          <h3 class="text-base font-semibold text-slate-900">Como usar o Planejamento da Casa</h3>
-        </div>
-        <button type="button" onclick="closeModal('modal-guide')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="p-6 space-y-4">
-        <ol class="space-y-3 text-sm text-slate-700">
-          <li class="flex items-start gap-3">
-            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">1</span>
-            <span>Preencha os <strong>valores previstos e pagos</strong> na lista da casa conforme forem pesquisando e comprando.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">2</span>
-            <span>Marque se já tem o item: <strong>Não</strong>, <strong>Parcial</strong> ou <strong>Sim</strong> (você pode clicar diretamente na etiqueta de status para alternar rapidamente).</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">3</span>
-            <span>Comece pelos itens <strong>Essenciais</strong>; deixe os demais para quando couber no orçamento.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">4</span>
-            <span>Compare preços e considere <strong>itens usados em bom estado</strong>, especialmente móveis e eletrodomésticos.</span>
-          </li>
-        </ol>
-
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-start gap-2.5">
-          <i data-lucide="info" class="w-4 h-4 text-teal-700 shrink-0 mt-0.5"></i>
-          <span>
-            <strong>Nota:</strong> Os valores começam em branco para vocês preencherem conforme os preços da região e o orçamento disponível. Todas as alterações são salvas automaticamente e sincronizadas em tempo real entre os dispositivos.
-          </span>
-        </div>
-      </div>
-
-      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button
-          type="button"
-          onclick="closeModal('modal-guide')"
-          class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition"
-        >
-          Entendi
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       CONTAINER DE NOTIFICAÇÕES TOAST
-  ========================================================== -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
-
-  <!-- =========================================================
-       SCRIPT PRINCIPAL + SUPABASE REALTIME + FALLBACK LOCAL
-  ========================================================== -->
   <script>
     // =========================================================================
-    // 1. CONFIGURAÇÃO DO SUPABASE
-    // Cole abaixo a URL do seu projeto e a chave pública (anon / publishable)
-    // encontradas em: Supabase Dashboard > Project Settings > API
+    // CONFIGURAÇÃO DO SUPABASE — SUBSTITUA PELOS SEUS DADOS
     // =========================================================================
     const SUPABASE_URL = 'https://xnorfgjsmxrikwqtroed.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_p2f6I2-P_xcCNAvDGuBPAA_QZwXhC1U';
@@ -770,11 +351,8 @@
     const TABLE_NAME = 'itens_casa';
     const LOCAL_STORAGE_KEY = 'planejamento_casa_itens_v1';
 
-    // =========================================================================
-    // 2. OS 48 ITENS PADRÃO EXATOS DA PLANILHA
-    // =========================================================================
-    const ITENS_PADRAO = [
-      // Quarto (1-7)
+    // 48 itens originais da planilha
+    const DEFAULT_ITEMS = [
       { comodo: 'Quarto', item: 'Colchão de casal', quantidade: '1', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Priorize conforto e bom estado' },
       { comodo: 'Quarto', item: 'Cama ou base para colchão', quantidade: '1', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Pode começar com uma base simples e segura' },
       { comodo: 'Quarto', item: 'Jogo de lençol', quantidade: '2', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Dois jogos facilitam a troca' },
@@ -783,7 +361,6 @@
       { comodo: 'Quarto', item: 'Guarda-roupa ou arara', quantidade: '1', prioridade: 'Importante', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Arara pode ser solução econômica temporária' },
       { comodo: 'Quarto', item: 'Cabides', quantidade: '10', prioridade: 'Importante', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: '' },
 
-      // Cozinha (8-25)
       { comodo: 'Cozinha', item: 'Geladeira', quantidade: '1', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Verificar consumo, vedação e funcionamento' },
       { comodo: 'Cozinha', item: 'Fogão', quantidade: '1', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Inclua instalação segura, se necessária' },
       { comodo: 'Cozinha', item: 'Botijão de gás e regulador/mangueira adequados', quantidade: '1', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Conferir validade e instalação' },
@@ -803,7 +380,6 @@
       { comodo: 'Cozinha', item: 'Lixeira', quantidade: '1', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: '' },
       { comodo: 'Cozinha', item: 'Mesa e cadeiras', quantidade: '1 conjunto', prioridade: 'Importante', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Pode começar com mesa usada em bom estado' },
 
-      // Banheiro (26-31)
       { comodo: 'Banheiro', item: 'Toalhas de banho', quantidade: '4', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Duas por pessoa' },
       { comodo: 'Banheiro', item: 'Toalhas de rosto', quantidade: '2', prioridade: 'Importante', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: '' },
       { comodo: 'Banheiro', item: 'Tapete de banheiro', quantidade: '1', prioridade: 'Importante', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: '' },
@@ -811,7 +387,6 @@
       { comodo: 'Banheiro', item: 'Escova sanitária', quantidade: '1', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: '' },
       { comodo: 'Banheiro', item: 'Porta-sabonete e suporte', quantidade: '1 conjunto', prioridade: 'Pode esperar', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: '' },
 
-      // Limpeza (32-42)
       { comodo: 'Limpeza', item: 'Vassoura', quantidade: '1', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: '' },
       { comodo: 'Limpeza', item: 'Rodo', quantidade: '1', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: '' },
       { comodo: 'Limpeza', item: 'Pá de lixo', quantidade: '1', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: '' },
@@ -824,945 +399,690 @@
       { comodo: 'Limpeza', item: 'Máquina de lavar', quantidade: '1', prioridade: 'Importante', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Pode ser adquirida depois, conforme orçamento' },
       { comodo: 'Limpeza', item: 'Produtos básicos de limpeza', quantidade: '1 kit', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Detergente, sabão, desinfetante e multiuso' },
 
-      // Sala (43-45)
       { comodo: 'Sala', item: 'Lâmpadas para os ambientes', quantidade: 'Conforme a casa', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Conferir soquetes e potência recomendada' },
       { comodo: 'Sala', item: 'Cortinas ou persianas', quantidade: 'Conforme janelas', prioridade: 'Importante', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Privacidade e controle de luz' },
       { comodo: 'Sala', item: 'Sofá', quantidade: '1', prioridade: 'Pode esperar', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Não é prioridade no começo' },
 
-      // Segurança (46-48)
       { comodo: 'Segurança', item: 'Kit básico de primeiros socorros', quantidade: '1', prioridade: 'Importante', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Curativos, gaze e antisséptico apropriado' },
       { comodo: 'Segurança', item: 'Filtro de linha certificado', quantidade: '1', prioridade: 'Importante', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: 'Usar conforme potência; evitar sobrecarga' },
-      { comodo: 'Segurança', item: 'Cópias de chaves', quantidade: '1 conjunto', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: '' },
+      { comodo: 'Segurança', item: 'Cópias de chaves', quantidade: '1 conjunto', prioridade: 'Essencial', status: 'Não', valor_previsto: null, valor_pago: null, observacoes: '' }
     ];
 
-    const DEFAULT_ROOMS = ['Quarto', 'Cozinha', 'Banheiro', 'Limpeza', 'Sala', 'Segurança'];
-    const PRIORITY_ORDER = { 'Essencial': 1, 'Importante': 2, 'Pode esperar': 3 };
-    const STATUS_CYCLE = { 'Não': 'Parcial', 'Parcial': 'Sim', 'Sim': 'Não' };
-
     // =========================================================================
-    // 3. ESTADO GLOBAL DA APLICAÇÃO
+    // ESTADO DA APLICAÇÃO
     // =========================================================================
     let supabaseClient = null;
-    let isLocalMode = false;
-    let seedExecutado = false;
-    let allItems = [];
-    let selectedRoom = 'Todos';
-    let currentTab = 'lista';
-    let itemToDeleteId = null;
+    let realtimeChannel = null;
+    let useSupabase = false;
+    let items = [];
+    let editingItemId = null;
+    let isSaving = false;
+    const togglingIds = new Set();
+    let confirmCallback = null;
 
-    // Verifica se as credenciais do Supabase foram preenchidas
+    // =========================================================================
+    // UTILITÁRIOS
+    // =========================================================================
     function isSupabaseConfigured() {
       return (
         SUPABASE_URL &&
         SUPABASE_KEY &&
+        SUPABASE_URL.startsWith('http') &&
         !SUPABASE_URL.includes('COLE_SUA_') &&
-        !SUPABASE_KEY.includes('COLE_SUA_') &&
-        SUPABASE_URL.startsWith('http')
+        !SUPABASE_KEY.includes('COLE_SUA_')
       );
     }
 
-    // =========================================================================
-    // 4. INICIALIZAÇÃO (SUPABASE OU FALLBACK LOCALSTORAGE)
-    // =========================================================================
-    async function initApp() {
-      lucide.createIcons();
-
-      if (!isSupabaseConfigured()) {
-        // Modo Local automático para testes imediatos antes do deploy
-        isLocalMode = true;
-        setSyncStatus('local', 'Modo Local (configure o Supabase)');
-        document.getElementById('footer-mode').textContent = 'Armazenamento local (navegador)';
-        carregarItensLocal();
-        document.getElementById('loading-state').classList.add('hidden');
-        renderAll();
-        return;
-      }
-
-      try {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        document.getElementById('footer-mode').textContent = 'Banco de dados: Supabase Realtime';
-        await carregarItens(false);
-        iniciarRealtime();
-      } catch (err) {
-        console.error('Erro ao inicializar Supabase:', err);
-        setSyncStatus('error', 'Erro de conexão');
-        showToast('Erro ao conectar com o Supabase. Verifique URL, chave e políticas RLS.', 'error');
-        document.getElementById('loading-state').classList.add('hidden');
-      }
-    }
-
-    // Carrega itens do Supabase (e faz seed dos 48 itens se a tabela estiver vazia)
-    async function carregarItens(silencioso = false) {
-      if (!supabaseClient) return;
-
-      try {
-        const { data, error } = await supabaseClient
-          .from(TABLE_NAME)
-          .select('*')
-          .order('id', { ascending: true });
-
-        if (error) throw error;
-
-        if ((!data || data.length === 0) && !seedExecutado) {
-          seedExecutado = true;
-          const { error: seedError } = await supabaseClient
-            .from(TABLE_NAME)
-            .insert(ITENS_PADRAO);
-
-          if (seedError) throw seedError;
-
-          const { data: seededData, error: reloadError } = await supabaseClient
-            .from(TABLE_NAME)
-            .select('*')
-            .order('id', { ascending: true });
-
-          if (reloadError) throw reloadError;
-          allItems = seededData || [];
-        } else {
-          allItems = data || [];
-        }
-
-        document.getElementById('loading-state').classList.add('hidden');
-        renderAll();
-      } catch (err) {
-        console.error('Erro ao carregar itens do Supabase:', err);
-        document.getElementById('loading-state').classList.add('hidden');
-        if (!silencioso) {
-          setSyncStatus('error', 'Erro ao carregar dados');
-          showToast('Erro de conexão/RLS no Supabase. Verifique as permissões da tabela itens_casa.', 'error');
-        }
-      }
-    }
-
-    // Canal Realtime do Supabase
-    function iniciarRealtime() {
-      if (!supabaseClient) return;
-
-      supabaseClient
-        .channel('itens-casa-realtime')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: TABLE_NAME },
-          () => {
-            carregarItens(true);
-          }
-        )
-        .subscribe((status) => {
-          if (status === 'SUBSCRIBED') {
-            setSyncStatus('ok', 'Sincronizado (Supabase)');
-          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            setSyncStatus('error', 'Realtime desconectado');
-          }
-        });
-    }
-
-    // =========================================================================
-    // 5. FUNÇÕES DE FALLBACK LOCALSTORAGE
-    // =========================================================================
-    function carregarItensLocal() {
-      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (saved) {
-        try {
-          allItems = JSON.parse(saved);
-          return;
-        } catch (e) {
-          console.warn('Resetando localStorage corrompido.');
-        }
-      }
-      allItems = ITENS_PADRAO.map((item, idx) => ({
-        id: idx + 1,
-        ...item,
-        created_at: new Date().toISOString()
-      }));
-      salvarItensLocal();
-    }
-
-    function salvarItensLocal() {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allItems));
-    }
-
-    function setSyncStatus(state, text) {
-      const dot = document.getElementById('sync-dot');
-      const label = document.getElementById('sync-text');
-      label.textContent = text;
-      dot.className = 'w-2 h-2 rounded-full';
-
-      if (state === 'ok') {
-        dot.classList.add('bg-emerald-500');
-      } else if (state === 'local') {
-        dot.classList.add('bg-amber-500');
-      } else if (state === 'error') {
-        dot.classList.add('bg-red-600');
-      } else {
-        dot.classList.add('bg-amber-400', 'animate-pulse');
-      }
-    }
-
-    // =========================================================================
-    // 6. FORMATAÇÃO E UTILITÁRIOS
-    // =========================================================================
-    function toNumberOrNull(val) {
-      if (val === null || val === undefined || val === '') return null;
-      const num = Number(val);
-      return isNaN(num) ? null : num;
-    }
-
-    function formatBRL(value) {
-      const num = toNumberOrNull(value);
-      if (num === null) return '—';
-      return new Intl.NumberFormat('pt-BR', {
-        style: 'currency',
-        currency: 'BRL'
-      }).format(num);
-    }
-
-    function formatBRLZero(value) {
-      const num = toNumberOrNull(value) ?? 0;
-      return new Intl.NumberFormat('pt-BR', {
-        style: 'currency',
-        currency: 'BRL'
-      }).format(num);
-    }
-
-    function parseCurrencyInput(str) {
-      if (!str || !String(str).trim()) return null;
-      let cleaned = String(str).trim().replace(/[R$\s]/g, '');
-      if (cleaned.includes(',')) {
-        cleaned = cleaned.replace(/\./g, '').replace(',', '.');
-      }
-      const num = parseFloat(cleaned);
-      return isNaN(num) || num < 0 ? null : Math.round(num * 100) / 100;
-    }
-
-    function formatInputCurrency(val) {
-      const num = toNumberOrNull(val);
-      if (num === null) return '';
-      return num.toFixed(2).replace('.', ',');
-    }
-
-    function escapeHTML(str) {
-      if (!str) return '';
-      return String(str)
+    function escapeHtml(str) {
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replace(/'/g, '&#39;');
     }
 
-    function getPriorityBadge(prioridade) {
-      if (prioridade === 'Essencial') {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-red-50 text-[#b20000] border border-red-200/80">Essencial</span>`;
+    function formatCurrency(val) {
+      if (val === null || val === undefined || val === '' || isNaN(Number(val))) {
+        return '—';
       }
-      if (prioridade === 'Importante') {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/70">Importante</span>`;
-      }
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">Pode esperar</span>`;
+      return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
-    function getStatusBadge(id, status) {
-      let classes = 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
-      let icon = 'circle';
+    function formatCurrencyZero(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
 
-      if (status === 'Sim') {
-        classes = 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100';
-        icon = 'check-circle-2';
-      } else if (status === 'Parcial') {
-        classes = 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100';
-        icon = 'clock';
+    function parseNullableNumber(val) {
+      if (val === null || val === undefined || String(val).trim() === '') return null;
+      const num = Number(val);
+      return isNaN(num) ? null : num;
+    }
+
+    function sortItemsStable() {
+      items.sort((a, b) => Number(a.id) - Number(b.id));
+    }
+
+    function upsertLocalItem(record) {
+      if (!record || record.id === undefined || record.id === null) return;
+      const targetId = String(record.id);
+      const idx = items.findIndex((it) => String(it.id) === targetId);
+      if (idx !== -1) {
+        items[idx] = { ...items[idx], ...record };
+      } else {
+        items.push(record);
       }
+      sortItemsStable();
+      if (!useSupabase) saveLocalStorage();
+      renderAll();
+    }
 
-      return `
-        <button
-          type="button"
-          onclick="cycleItemStatus(${Number(id)}, '${status}')"
-          title="Clique para alternar o status (Não → Parcial → Sim)"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer select-none ${classes}"
-        >
-          <i data-lucide="${icon}" class="w-3.5 h-3.5"></i>
-          <span>${escapeHTML(status)}</span>
-        </button>
-      `;
+    function removeLocalItem(id) {
+      const targetId = String(id);
+      items = items.filter((it) => String(it.id) !== targetId);
+      if (!useSupabase) saveLocalStorage();
+      renderAll();
+    }
+
+    function saveLocalStorage() {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function setSyncStatus(mode, label) {
+      const badge = document.getElementById('sync-badge');
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      text.textContent = label;
+
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium';
+      dot.className = 'w-2 h-2 rounded-full';
+
+      if (mode === 'online') {
+        badge.classList.add('bg-emerald-50', 'text-emerald-700');
+        dot.classList.add('bg-emerald-500');
+      } else if (mode === 'local') {
+        badge.classList.add('bg-amber-50', 'text-amber-700');
+        dot.classList.add('bg-amber-500');
+      } else {
+        badge.classList.add('bg-red-50', 'text-red-700');
+        dot.classList.add('bg-red-500');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-[#b20000] text-white' : 'bg-gray-900 text-white';
+      toast.className = `${bg} px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium flex items-center gap-2 pointer-events-auto transition-opacity duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    function getPriorityBadgeClass(prioridade) {
+      if (prioridade === 'Essencial') return 'bg-red-50 text-[#b20000] border border-red-200';
+      if (prioridade === 'Importante') return 'bg-amber-50 text-amber-800 border border-amber-200';
+      return 'bg-gray-100 text-gray-600 border border-gray-200';
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Sim') return 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100';
+      if (status === 'Parcial') return 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100';
+      return 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200';
+    }
+
+    function nextStatus(current) {
+      if (current === 'Não') return 'Parcial';
+      if (current === 'Parcial') return 'Sim';
+      return 'Não';
     }
 
     // =========================================================================
-    // 7. RENDERIZAÇÃO (KPIS, PILLS, TABELA, CARDS E RESUMOS)
+    // BANCO DE DADOS (SUPABASE + FALLBACK LOCALSTORAGE)
+    // =========================================================================
+    async function initApp() {
+      if (isSupabaseConfigured() && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          useSupabase = true;
+          await loadFromSupabase();
+          subscribeRealtime();
+          setSyncStatus('online', 'Sincronizado (Supabase)');
+          return;
+        } catch (err) {
+          console.error('Erro ao conectar Supabase:', err);
+          setSyncStatus('error', 'Erro no Supabase');
+          showToast('Erro ao conectar no Supabase. Verifique suas chaves e tabela.', 'error');
+        }
+      }
+
+      useSupabase = false;
+      loadFromLocalStorage();
+      setSyncStatus('local', 'Modo Local (sem Supabase)');
+    }
+
+    async function loadFromSupabase() {
+      const { data, error } = await supabaseClient
+        .from(TABLE_NAME)
+        .select('*')
+        .order('id', { ascending: true });
+
+      if (error) throw error;
+
+      if (!data || data.length === 0) {
+        const { data: inserted, error: insertError } = await supabaseClient
+          .from(TABLE_NAME)
+          .insert(DEFAULT_ITEMS)
+          .select();
+        if (insertError) throw insertError;
+        items = inserted || [];
+      } else {
+        items = data;
+      }
+
+      sortItemsStable();
+      document.getElementById('loading-state').classList.add('hidden');
+      renderAll();
+    }
+
+    function subscribeRealtime() {
+      if (!supabaseClient) return;
+      if (realtimeChannel) {
+        supabaseClient.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+
+      realtimeChannel = supabaseClient
+        .channel('itens_casa_changes')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: TABLE_NAME },
+          (payload) => {
+            if (payload.eventType === 'INSERT' && payload.new) {
+              upsertLocalItem(payload.new);
+            } else if (payload.eventType === 'UPDATE' && payload.new) {
+              upsertLocalItem(payload.new);
+            } else if (payload.eventType === 'DELETE' && payload.old) {
+              removeLocalItem(payload.old.id);
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    function loadFromLocalStorage() {
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (saved) {
+        try {
+          items = JSON.parse(saved);
+        } catch {
+          items = [];
+        }
+      }
+      if (!items || items.length === 0) {
+        items = DEFAULT_ITEMS.map((item, idx) => ({ id: idx + 1, ...item }));
+        saveLocalStorage();
+      }
+      sortItemsStable();
+      document.getElementById('loading-state').classList.add('hidden');
+      renderAll();
+    }
+
+    async function saveItem(payload) {
+      if (isSaving) return;
+      isSaving = true;
+      const saveBtn = document.getElementById('btn-save-item');
+      saveBtn.disabled = true;
+
+      try {
+        const isEdit = editingItemId !== null && editingItemId !== undefined;
+
+        if (useSupabase) {
+          if (isEdit) {
+            const { data, error } = await supabaseClient
+              .from(TABLE_NAME)
+              .update(payload)
+              .eq('id', editingItemId)
+              .select()
+              .single();
+            if (error) throw error;
+            upsertLocalItem(data);
+            showToast('Item atualizado com sucesso.');
+          } else {
+            const { data, error } = await supabaseClient
+              .from(TABLE_NAME)
+              .insert([payload])
+              .select()
+              .single();
+            if (error) throw error;
+            upsertLocalItem(data);
+            showToast('Item adicionado com sucesso.');
+          }
+        } else {
+          if (isEdit) {
+            upsertLocalItem({ id: editingItemId, ...payload });
+            showToast('Item atualizado localmente.');
+          } else {
+            const nextId = items.length ? Math.max(...items.map((i) => Number(i.id) || 0)) + 1 : 1;
+            upsertLocalItem({ id: nextId, ...payload });
+            showToast('Item adicionado localmente.');
+          }
+        }
+
+        closeItemModal();
+      } catch (err) {
+        console.error('Erro ao salvar item:', err);
+        showToast('Erro ao salvar item. Tente novamente.', 'error');
+      } finally {
+        isSaving = false;
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function toggleItemStatus(id) {
+      const key = String(id);
+      if (togglingIds.has(key)) return;
+
+      const current = items.find((it) => String(it.id) === key);
+      if (!current) return;
+
+      const novoStatus = nextStatus(current.status);
+      togglingIds.add(key);
+
+      try {
+        if (useSupabase) {
+          const { data, error } = await supabaseClient
+            .from(TABLE_NAME)
+            .update({ status: novoStatus })
+            .eq('id', current.id)
+            .select()
+            .single();
+          if (error) throw error;
+          upsertLocalItem(data);
+        } else {
+          upsertLocalItem({ ...current, status: novoStatus });
+        }
+      } catch (err) {
+        console.error('Erro ao alterar status:', err);
+        showToast('Não foi possível atualizar o status.', 'error');
+      } finally {
+        togglingIds.delete(key);
+      }
+    }
+
+    async function deleteItem(id) {
+      try {
+        if (useSupabase) {
+          const { error } = await supabaseClient
+            .from(TABLE_NAME)
+            .delete()
+            .eq('id', id);
+          if (error) throw error;
+        }
+        removeLocalItem(id);
+        showToast('Item excluído.');
+      } catch (err) {
+        console.error('Erro ao excluir item:', err);
+        showToast('Erro ao excluir item.', 'error');
+      }
+    }
+
+    async function restoreDefaultItems() {
+      try {
+        if (useSupabase) {
+          const { error: delError } = await supabaseClient
+            .from(TABLE_NAME)
+            .delete()
+            .neq('id', -1);
+          if (delError) throw delError;
+
+          const { data, error: insError } = await supabaseClient
+            .from(TABLE_NAME)
+            .insert(DEFAULT_ITEMS)
+            .select();
+          if (insError) throw insError;
+          items = data || [];
+        } else {
+          items = DEFAULT_ITEMS.map((item, idx) => ({ id: idx + 1, ...item }));
+          saveLocalStorage();
+        }
+        sortItemsStable();
+        renderAll();
+        showToast('Lista padrão restaurada (48 itens).');
+      } catch (err) {
+        console.error('Erro ao restaurar padrão:', err);
+        showToast('Erro ao restaurar itens padrão.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO
     // =========================================================================
     function renderAll() {
-      updateKPIs();
-      renderRoomPills();
+      renderKPIs();
       renderList();
       renderSummary();
       lucide.createIcons();
     }
 
-    function updateKPIs() {
-      let totalPrevisto = 0;
-      let totalPago = 0;
-      let countSim = 0;
-      let countParcial = 0;
-      let countNao = 0;
+    function renderKPIs() {
+      const totalPrevisto = items.reduce((acc, it) => acc + (Number(it.valor_previsto) || 0), 0);
+      const totalPago = items.reduce((acc, it) => acc + (Number(it.valor_pago) || 0), 0);
+      const faltaComprar = totalPrevisto - totalPago;
 
-      allItems.forEach((it) => {
-        const prev = toNumberOrNull(it.valor_previsto);
-        const pago = toNumberOrNull(it.valor_pago);
-        if (prev !== null) totalPrevisto += prev;
-        if (pago !== null) totalPago += pago;
+      const totalCount = items.length;
+      const doneCount = items.filter((it) => it.status === 'Sim').length;
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
 
-        if (it.status === 'Sim') countSim++;
-        else if (it.status === 'Parcial') countParcial++;
-        else countNao++;
-      });
-
-      const falta = totalPrevisto - totalPago;
-      const total = allItems.length;
-      const pct = total > 0 ? Math.round((countSim / total) * 100) : 0;
-
-      document.getElementById('kpi-previsto').textContent = formatBRLZero(totalPrevisto);
-      document.getElementById('kpi-pago').textContent = formatBRLZero(totalPago);
-      document.getElementById('kpi-falta').textContent = formatBRLZero(falta);
-
-      document.getElementById('kpi-progresso-sim').textContent = countSim;
-      document.getElementById('kpi-progresso-total').textContent = `de ${total} itens`;
+      document.getElementById('kpi-previsto').textContent = formatCurrencyZero(totalPrevisto);
+      document.getElementById('kpi-pago').textContent = formatCurrencyZero(totalPago);
+      document.getElementById('kpi-falta').textContent = formatCurrencyZero(faltaComprar);
       document.getElementById('kpi-progresso-pct').textContent = `${pct}%`;
+      document.getElementById('kpi-progresso-count').textContent = `${doneCount} de ${totalCount} itens`;
       document.getElementById('kpi-progresso-bar').style.width = `${pct}%`;
-      document.getElementById('kpi-progresso-detalhe').innerHTML = `
-        <span>Sim: <strong class="text-emerald-700">${countSim}</strong></span>
-        <span>Parcial: <strong class="text-amber-700">${countParcial}</strong></span>
-        <span>Não: <strong class="text-slate-700">${countNao}</strong></span>
-      `;
-    }
-
-    function getAllRooms() {
-      const roomSet = new Set(DEFAULT_ROOMS);
-      allItems.forEach((it) => {
-        if (it.comodo) roomSet.add(it.comodo);
-      });
-      return Array.from(roomSet);
-    }
-
-    function renderRoomPills() {
-      const container = document.getElementById('room-pills');
-      const rooms = ['Todos', ...getAllRooms()];
-
-      container.innerHTML = rooms.map((room) => {
-        const isActive = selectedRoom === room;
-        const count = room === 'Todos'
-          ? allItems.length
-          : allItems.filter((i) => i.comodo === room).length;
-
-        const classes = isActive
-          ? 'bg-slate-900 text-white border-slate-900'
-          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900';
-
-        return `
-          <button
-            type="button"
-            onclick="selectRoom('${escapeHTML(room)}')"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${classes}"
-          >
-            <span>${escapeHTML(room)}</span>
-            <span class="text-[11px] ${isActive ? 'text-slate-300' : 'text-slate-400'}">${count}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function getFilteredAndSortedItems() {
-      const search = document.getElementById('filter-search').value.trim().toLowerCase();
-      const prio = document.getElementById('filter-prioridade').value;
-      const status = document.getElementById('filter-status').value;
-      const sort = document.getElementById('filter-sort').value;
-
-      let filtered = allItems.filter((it) => {
-        if (selectedRoom !== 'Todos' && it.comodo !== selectedRoom) return false;
-        if (prio !== 'Todas' && it.prioridade !== prio) return false;
-        if (status !== 'Todos' && it.status !== status) return false;
-        if (search) {
-          const hay = `${it.item || ''} ${it.observacoes || ''} ${it.comodo || ''}`.toLowerCase();
-          if (!hay.includes(search)) return false;
-        }
-        return true;
-      });
-
-      filtered.sort((a, b) => {
-        if (sort === 'nome') {
-          return (a.item || '').localeCompare(b.item || '', 'pt-BR');
-        }
-        if (sort === 'prioridade') {
-          const diff = (PRIORITY_ORDER[a.prioridade] || 9) - (PRIORITY_ORDER[b.prioridade] || 9);
-          return diff !== 0 ? diff : (a.item || '').localeCompare(b.item || '', 'pt-BR');
-        }
-        if (sort === 'valorDesc') {
-          return (toNumberOrNull(b.valor_previsto) || 0) - (toNumberOrNull(a.valor_previsto) || 0);
-        }
-        if (sort === 'valorAsc') {
-          return (toNumberOrNull(a.valor_previsto) || 0) - (toNumberOrNull(b.valor_previsto) || 0);
-        }
-        const roomA = DEFAULT_ROOMS.indexOf(a.comodo);
-        const roomB = DEFAULT_ROOMS.indexOf(b.comodo);
-        const idxA = roomA === -1 ? 99 : roomA;
-        const idxB = roomB === -1 ? 99 : roomB;
-        if (idxA !== idxB) return idxA - idxB;
-        if (a.comodo !== b.comodo) return (a.comodo || '').localeCompare(b.comodo || '', 'pt-BR');
-        return Number(a.id) - Number(b.id);
-      });
-
-      return filtered;
+      document.getElementById('badge-total-itens').textContent = totalCount;
     }
 
     function renderList() {
-      const items = getFilteredAndSortedItems();
-      const emptyEl = document.getElementById('empty-state');
-      const tableWrapper = document.getElementById('desktop-table-wrapper');
-      const cardsWrapper = document.getElementById('mobile-cards-wrapper');
-      const countBadge = document.getElementById('items-count-badge');
-
-      countBadge.textContent = `Exibindo ${items.length} de ${allItems.length} itens`;
+      const tbody = document.getElementById('items-tbody');
+      const mobileWrap = document.getElementById('mobile-cards-wrap');
+      const emptyState = document.getElementById('empty-state');
+      const desktopWrap = document.getElementById('desktop-table-wrap');
 
       if (items.length === 0) {
-        emptyEl.classList.remove('hidden');
-        tableWrapper.classList.add('md:hidden');
-        cardsWrapper.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        desktopWrap.classList.add('md:hidden');
+        tbody.innerHTML = '';
+        mobileWrap.innerHTML = '';
         return;
       }
 
-      emptyEl.classList.add('hidden');
-      tableWrapper.classList.remove('md:hidden');
+      emptyState.classList.add('hidden');
+      desktopWrap.classList.remove('md:hidden');
 
-      // Tabela Desktop
-      document.getElementById('table-body').innerHTML = items.map((it) => {
-        const isDone = it.status === 'Sim';
-        const pagoNum = toNumberOrNull(it.valor_pago);
-        return `
-          <tr class="hover:bg-slate-50/80 transition group ${isDone ? 'bg-slate-50/40' : ''}">
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="text-xs font-medium text-slate-600 bg-slate-100 px-2 py-1 rounded-md">${escapeHTML(it.comodo)}</span>
-            </td>
-            <td class="py-3.5 px-4 max-w-xs">
-              <div class="font-medium text-slate-900 ${isDone ? 'line-through text-slate-500' : ''}">${escapeHTML(it.item)}</div>
-              ${it.observacoes ? `<div class="text-xs text-slate-500 mt-0.5 line-clamp-2">${escapeHTML(it.observacoes)}</div>` : ''}
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-600">
-              ${escapeHTML(it.quantidade || '—')}
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              ${getPriorityBadge(it.prioridade)}
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              ${getStatusBadge(it.id, it.status || 'Não')}
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-right text-sm font-medium text-slate-700">
-              ${formatBRL(it.valor_previsto)}
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-right text-sm font-medium ${pagoNum ? 'text-emerald-700' : 'text-slate-400'}">
-              ${formatBRL(it.valor_pago)}
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-right">
-              <div class="inline-flex items-center gap-1">
-                <button
-                  type="button"
-                  onclick="openItemModal(${Number(it.id)})"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition"
-                  title="Editar item"
-                >
-                  <i data-lucide="pencil" class="w-4 h-4"></i>
-                </button>
-                <button
-                  type="button"
-                  onclick="openDeleteModal(${Number(it.id)})"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-[#b20000] hover:bg-red-50 transition"
-                  title="Excluir item"
-                >
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      // Cards Mobile
-      cardsWrapper.innerHTML = items.map((it) => {
-        const isDone = it.status === 'Sim';
-        const pagoNum = toNumberOrNull(it.valor_pago);
-        return `
-          <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-xs ${isDone ? 'opacity-85' : ''}">
-            <div class="flex items-start justify-between gap-2">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded">${escapeHTML(it.comodo)}</span>
-                  ${getPriorityBadge(it.prioridade)}
-                </div>
-                <h3 class="text-sm font-semibold text-slate-900 pt-0.5 ${isDone ? 'line-through text-slate-500' : ''}">
-                  ${escapeHTML(it.item)}
-                </h3>
-              </div>
-              <div class="shrink-0">
-                ${getStatusBadge(it.id, it.status || 'Não')}
-              </div>
-            </div>
-
-            ${it.observacoes ? `<p class="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-100">${escapeHTML(it.observacoes)}</p>` : ''}
-
-            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">
-              <div>
-                <span class="block text-[11px] text-slate-400">Qtd.</span>
-                <span class="font-medium text-slate-700">${escapeHTML(it.quantidade || '—')}</span>
-              </div>
-              <div>
-                <span class="block text-[11px] text-slate-400">Previsto</span>
-                <span class="font-medium text-slate-700">${formatBRL(it.valor_previsto)}</span>
-              </div>
-              <div>
-                <span class="block text-[11px] text-slate-400">Pago</span>
-                <span class="font-medium ${pagoNum ? 'text-emerald-700' : 'text-slate-400'}">${formatBRL(it.valor_pago)}</span>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-              <button
-                type="button"
-                onclick="openItemModal(${Number(it.id)})"
-                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
-              >
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                Editar
+      tbody.innerHTML = items.map((it) => `
+        <tr class="hover:bg-gray-50/80 transition ${it.status === 'Sim' ? 'bg-emerald-50/20' : ''}">
+          <td class="py-3 px-4 font-medium text-gray-700 whitespace-nowrap">${escapeHtml(it.comodo)}</td>
+          <td class="py-3 px-4 font-medium text-gray-900 ${it.status === 'Sim' ? 'line-through text-gray-400' : ''}">${escapeHtml(it.item)}</td>
+          <td class="py-3 px-4 text-gray-600 whitespace-nowrap">${escapeHtml(it.quantidade || '—')}</td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPriorityBadgeClass(it.prioridade)}">
+              ${escapeHtml(it.prioridade)}
+            </span>
+          </td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            <button type="button" data-action="toggle-status" data-id="${escapeHtml(it.id)}" title="Clique para alterar status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition ${getStatusBadgeClass(it.status)}">
+              <span>${escapeHtml(it.status)}</span>
+            </button>
+          </td>
+          <td class="py-3 px-4 text-right text-gray-700 whitespace-nowrap">${formatCurrency(it.valor_previsto)}</td>
+          <td class="py-3 px-4 text-right font-medium text-emerald-700 whitespace-nowrap">${formatCurrency(it.valor_pago)}</td>
+          <td class="py-3 px-4 text-xs text-gray-500 max-w-xs truncate" title="${escapeHtml(it.observacoes || '')}">${escapeHtml(it.observacoes || '—')}</td>
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-action="edit" data-id="${escapeHtml(it.id)}" title="Editar" class="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
-              <button
-                type="button"
-                onclick="openDeleteModal(${Number(it.id)})"
-                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-red-100 text-xs font-medium text-[#b20000] hover:bg-red-50"
-              >
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                Excluir
+              <button type="button" data-action="delete" data-id="${escapeHtml(it.id)}" title="Excluir" class="p-1.5 text-gray-500 hover:text-[#b20000] hover:bg-red-50 rounded-lg transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      mobileWrap.innerHTML = items.map((it) => `
+        <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm space-y-3 ${it.status === 'Sim' ? 'border-emerald-200 bg-emerald-50/15' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">${escapeHtml(it.comodo)}</span>
+              <h3 class="text-sm font-bold text-gray-900 mt-0.5 ${it.status === 'Sim' ? 'line-through text-gray-400' : ''}">${escapeHtml(it.item)}</h3>
+            </div>
+            <button type="button" data-action="toggle-status" data-id="${escapeHtml(it.id)}" class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold transition ${getStatusBadgeClass(it.status)}">
+              ${escapeHtml(it.status)}
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full font-medium ${getPriorityBadgeClass(it.prioridade)}">
+              ${escapeHtml(it.prioridade)}
+            </span>
+            <span class="text-gray-600">Qtd: <strong>${escapeHtml(it.quantidade || '—')}</strong></span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100 text-xs">
+            <div>
+              <span class="text-gray-500 block">Previsto</span>
+              <span class="font-semibold text-gray-900">${formatCurrency(it.valor_previsto)}</span>
+            </div>
+            <div>
+              <span class="text-gray-500 block">Pago</span>
+              <span class="font-semibold text-emerald-700">${formatCurrency(it.valor_pago)}</span>
             </div>
           </div>
-        `;
-      }).join('');
+
+          ${it.observacoes ? `<p class="text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2">${escapeHtml(it.observacoes)}</p>` : ''}
+
+          <div class="flex items-center justify-end gap-2 pt-1 border-t border-gray-100">
+            <button type="button" data-action="edit" data-id="${escapeHtml(it.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              <span>Editar</span>
+            </button>
+            <button type="button" data-action="delete" data-id="${escapeHtml(it.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#b20000] bg-red-50 hover:bg-red-100 rounded-lg">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Excluir</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderSummary() {
-      // 1. Tabela por Cômodo
-      const rooms = getAllRooms();
-      const comodosTbody = document.getElementById('resumo-comodos-tbody');
-
-      comodosTbody.innerHTML = rooms.map((room) => {
-        const items = allItems.filter((i) => i.comodo === room);
-        const total = items.length;
-        const sim = items.filter((i) => i.status === 'Sim').length;
-        const previsto = items.reduce((acc, i) => acc + (toNumberOrNull(i.valor_previsto) || 0), 0);
-        const pago = items.reduce((acc, i) => acc + (toNumberOrNull(i.valor_pago) || 0), 0);
-        const falta = previsto - pago;
-
-        return `
-          <tr class="hover:bg-slate-50/70 transition">
-            <td class="py-3 px-5 font-medium text-slate-900">${escapeHTML(room)}</td>
-            <td class="py-3 px-4 text-center text-slate-600">${total}</td>
-            <td class="py-3 px-4 text-center">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">${sim} / ${total}</span>
-            </td>
-            <td class="py-3 px-4 text-right font-medium text-slate-700">${formatBRLZero(previsto)}</td>
-            <td class="py-3 px-4 text-right font-medium text-emerald-700">${formatBRLZero(pago)}</td>
-            <td class="py-3 px-5 text-right font-semibold text-slate-900">${formatBRLZero(falta)}</td>
-          </tr>
-        `;
-      }).join('');
-
-      // 2. Tabela por Prioridade
-      const priorities = ['Essencial', 'Importante', 'Pode esperar'];
-      const prioTbody = document.getElementById('resumo-prioridades-tbody');
-
-      prioTbody.innerHTML = priorities.map((prio) => {
-        const items = allItems.filter((i) => i.prioridade === prio);
-        const total = items.length;
-        const sim = items.filter((i) => i.status === 'Sim').length;
-        const previsto = items.reduce((acc, i) => acc + (toNumberOrNull(i.valor_previsto) || 0), 0);
-        const pago = items.reduce((acc, i) => acc + (toNumberOrNull(i.valor_pago) || 0), 0);
-        const falta = previsto - pago;
-
-        return `
-          <tr class="hover:bg-slate-50/70 transition">
-            <td class="py-3 px-5">${getPriorityBadge(prio)}</td>
-            <td class="py-3 px-4 text-center text-slate-600">${total}</td>
-            <td class="py-3 px-4 text-center">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">${sim} / ${total}</span>
-            </td>
-            <td class="py-3 px-4 text-right font-medium text-slate-700">${formatBRLZero(previsto)}</td>
-            <td class="py-3 px-4 text-right font-medium text-emerald-700">${formatBRLZero(pago)}</td>
-            <td class="py-3 px-5 text-right font-semibold text-slate-900">${formatBRLZero(falta)}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 8. OPERAÇÕES CRUD (SUPABASE + FALLBACK LOCALSTORAGE)
-    // =========================================================================
-    async function cycleItemStatus(id, currentStatus) {
-      const nextStatus = STATUS_CYCLE[currentStatus] || 'Não';
-
-      if (isLocalMode) {
-        const idx = allItems.findIndex((i) => Number(i.id) === Number(id));
-        if (idx !== -1) {
-          allItems[idx].status = nextStatus;
-          salvarItensLocal();
-          renderAll();
-          showToast(`Status atualizado para "${nextStatus}".`, 'success');
+      const groupSummary = (keyFn, order = []) => {
+        const map = new Map();
+        for (const it of items) {
+          const k = keyFn(it);
+          if (!map.has(k)) {
+            map.set(k, { label: k, total: 0, done: 0, previsto: 0, pago: 0 });
+          }
+          const g = map.get(k);
+          g.total += 1;
+          if (it.status === 'Sim') g.done += 1;
+          g.previsto += Number(it.valor_previsto) || 0;
+          g.pago += Number(it.valor_pago) || 0;
         }
-        return;
-      }
+        const rows = Array.from(map.values());
+        if (order.length) {
+          rows.sort((a, b) => {
+            const ia = order.indexOf(a.label);
+            const ib = order.indexOf(b.label);
+            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+          });
+        }
+        return rows;
+      };
 
-      try {
-        const { error } = await supabaseClient
-          .from(TABLE_NAME)
-          .update({ status: nextStatus })
-          .eq('id', id);
+      const renderRows = (rows) => rows.map((r) => `
+        <tr class="hover:bg-gray-50">
+          <td class="py-2.5 px-4 font-medium text-gray-900">${escapeHtml(r.label)}</td>
+          <td class="py-2.5 px-4 text-center text-gray-600">${r.done}/${r.total}</td>
+          <td class="py-2.5 px-4 text-right text-gray-700">${formatCurrencyZero(r.previsto)}</td>
+          <td class="py-2.5 px-4 text-right font-medium text-emerald-700">${formatCurrencyZero(r.pago)}</td>
+        </tr>
+      `).join('');
 
-        if (error) throw error;
-        await carregarItens(true);
-        showToast(`Status atualizado para "${nextStatus}".`, 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('Erro ao atualizar status no Supabase.', 'error');
-      }
+      const comodos = groupSummary((i) => i.comodo, ['Quarto', 'Cozinha', 'Banheiro', 'Limpeza', 'Sala', 'Segurança', 'Outro']);
+      const prioridades = groupSummary((i) => i.prioridade, ['Essencial', 'Importante', 'Pode esperar']);
+
+      document.getElementById('summary-comodo-tbody').innerHTML = renderRows(comodos);
+      document.getElementById('summary-prioridade-tbody').innerHTML = renderRows(prioridades);
     }
 
-    function openItemModal(id = null) {
-      const form = document.getElementById('item-form');
-      form.reset();
+    // =========================================================================
+    // MODAIS E EXPORTAÇÃO
+    // =========================================================================
+    function openItemModal(item = null) {
+      const modal = document.getElementById('item-modal');
+      const title = document.getElementById('modal-title');
 
-      const comodoSelect = document.getElementById('field-comodo');
-      const customContainer = document.getElementById('custom-room-container');
-      const customInput = document.getElementById('field-comodo-custom');
-
-      const existingRooms = getAllRooms();
-      comodoSelect.innerHTML = existingRooms
-        .map((r) => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`)
-        .join('') + `<option value="__outro__">+ Outro cômodo...</option>`;
-
-      customContainer.classList.add('hidden');
-      customInput.required = false;
-
-      if (id !== null && id !== undefined) {
-        const item = allItems.find((i) => Number(i.id) === Number(id));
-        if (!item) return;
-
-        document.getElementById('modal-item-title').textContent = 'Editar Item';
-        document.getElementById('field-id').value = item.id;
-        comodoSelect.value = item.comodo || 'Quarto';
+      if (item) {
+        editingItemId = item.id;
+        title.textContent = 'Editar Item';
+        document.getElementById('field-comodo').value = item.comodo || 'Quarto';
         document.getElementById('field-item').value = item.item || '';
         document.getElementById('field-quantidade').value = item.quantidade || '';
         document.getElementById('field-prioridade').value = item.prioridade || 'Essencial';
         document.getElementById('field-status').value = item.status || 'Não';
-        document.getElementById('field-previsto').value = formatInputCurrency(item.valor_previsto);
-        document.getElementById('field-pago').value = formatInputCurrency(item.valor_pago);
+        document.getElementById('field-previsto').value = item.valor_previsto ?? '';
+        document.getElementById('field-pago').value = item.valor_pago ?? '';
         document.getElementById('field-observacoes').value = item.observacoes || '';
       } else {
-        document.getElementById('modal-item-title').textContent = 'Novo Item';
-        document.getElementById('field-id').value = '';
-        if (selectedRoom !== 'Todos' && existingRooms.includes(selectedRoom)) {
-          comodoSelect.value = selectedRoom;
-        }
+        editingItemId = null;
+        title.textContent = 'Novo Item';
+        document.getElementById('item-form').reset();
+        document.getElementById('field-comodo').value = 'Quarto';
+        document.getElementById('field-prioridade').value = 'Essencial';
+        document.getElementById('field-status').value = 'Não';
       }
 
-      openModal('modal-item');
-      lucide.createIcons();
+      modal.classList.remove('hidden');
+      document.getElementById('field-item').focus();
     }
 
-    function toggleCustomRoomInput() {
-      const val = document.getElementById('field-comodo').value;
-      const container = document.getElementById('custom-room-container');
-      const input = document.getElementById('field-comodo-custom');
-      if (val === '__outro__') {
-        container.classList.remove('hidden');
-        input.required = true;
-        input.focus();
-      } else {
-        container.classList.add('hidden');
-        input.required = false;
-      }
+    function closeItemModal() {
+      editingItemId = null;
+      document.getElementById('item-modal').classList.add('hidden');
     }
 
-    async function handleSaveItem(event) {
-      event.preventDefault();
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
 
-      const idRaw = document.getElementById('field-id').value;
-      const id = idRaw ? Number(idRaw) : null;
-      const comodoSelect = document.getElementById('field-comodo').value;
-      const comodo = comodoSelect === '__outro__'
-        ? document.getElementById('field-comodo-custom').value.trim()
-        : comodoSelect;
+    function closeConfirmModal() {
+      confirmCallback = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
 
-      const itemNome = document.getElementById('field-item').value.trim();
-      if (!comodo || !itemNome) return;
+    function exportCSV() {
+      const headers = ['Cômodo', 'Item', 'Quantidade', 'Prioridade', 'Já tem?', 'Valor previsto (R$)', 'Valor pago (R$)', 'Observações'];
+      const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
 
+      const rows = items.map((it) => [
+        it.comodo,
+        it.item,
+        it.quantidade,
+        it.prioridade,
+        it.status,
+        it.valor_previsto ?? '',
+        it.valor_pago ?? '',
+        it.observacoes
+      ].map(escapeCsv).join(';'));
+
+      const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'planejamento_casa.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('btn-open-new').addEventListener('click', () => openItemModal(null));
+    document.getElementById('btn-close-modal').addEventListener('click', closeItemModal);
+    document.getElementById('btn-cancel-modal').addEventListener('click', closeItemModal);
+    document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+
+    document.getElementById('btn-restore-defaults').addEventListener('click', () => {
+      openConfirmModal(
+        'Restaurar lista padrão?',
+        'Isso substituirá todos os itens atuais pelos 48 itens originais da planilha.',
+        () => restoreDefaultItems()
+      );
+    });
+
+    document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+    document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+      const cb = confirmCallback;
+      closeConfirmModal();
+      if (cb) cb();
+    });
+
+    document.getElementById('item-form').addEventListener('submit', (e) => {
+      e.preventDefault();
       const payload = {
-        comodo,
-        item: itemNome,
+        comodo: document.getElementById('field-comodo').value,
+        item: document.getElementById('field-item').value.trim(),
         quantidade: document.getElementById('field-quantidade').value.trim(),
         prioridade: document.getElementById('field-prioridade').value,
         status: document.getElementById('field-status').value,
-        valor_previsto: parseCurrencyInput(document.getElementById('field-previsto').value),
-        valor_pago: parseCurrencyInput(document.getElementById('field-pago').value),
-        observacoes: document.getElementById('field-observacoes').value.trim(),
+        valor_previsto: parseNullableNumber(document.getElementById('field-previsto').value),
+        valor_pago: parseNullableNumber(document.getElementById('field-pago').value),
+        observacoes: document.getElementById('field-observacoes').value.trim()
       };
-
-      const btn = document.getElementById('btn-save-item');
-      btn.disabled = true;
-
-      try {
-        if (isLocalMode) {
-          if (id) {
-            const idx = allItems.findIndex((i) => Number(i.id) === id);
-            if (idx !== -1) allItems[idx] = { ...allItems[idx], ...payload };
-            showToast('Item atualizado (modo local).', 'success');
-          } else {
-            const nextId = allItems.length > 0 ? Math.max(...allItems.map((i) => Number(i.id) || 0)) + 1 : 1;
-            allItems.push({ id: nextId, ...payload, created_at: new Date().toISOString() });
-            showToast('Novo item adicionado (modo local).', 'success');
-          }
-          salvarItensLocal();
-          renderAll();
-          closeModal('modal-item');
-          return;
-        }
-
-        if (id) {
-          const { error } = await supabaseClient
-            .from(TABLE_NAME)
-            .update(payload)
-            .eq('id', id);
-          if (error) throw error;
-          showToast('Item atualizado com sucesso.', 'success');
-        } else {
-          const { error } = await supabaseClient
-            .from(TABLE_NAME)
-            .insert([payload]);
-          if (error) throw error;
-          showToast('Novo item adicionado à lista.', 'success');
-        }
-
-        await carregarItens(true);
-        closeModal('modal-item');
-      } catch (err) {
-        console.error(err);
-        showToast('Erro ao salvar item no Supabase.', 'error');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function openDeleteModal(id) {
-      const item = allItems.find((i) => Number(i.id) === Number(id));
-      if (!item) return;
-      itemToDeleteId = Number(id);
-      document.getElementById('delete-item-name').innerHTML =
-        `Tem certeza que deseja excluir <strong>${escapeHTML(item.item)}</strong> (${escapeHTML(item.comodo)})? Esta ação será sincronizada imediatamente.`;
-      openModal('modal-delete');
-    }
-
-    async function confirmDeleteItem() {
-      if (!itemToDeleteId) return;
-      const btn = document.getElementById('btn-confirm-delete');
-      btn.disabled = true;
-
-      try {
-        if (isLocalMode) {
-          allItems = allItems.filter((i) => Number(i.id) !== itemToDeleteId);
-          salvarItensLocal();
-          renderAll();
-          showToast('Item excluído (modo local).', 'success');
-          closeModal('modal-delete');
-          return;
-        }
-
-        const { error } = await supabaseClient
-          .from(TABLE_NAME)
-          .delete()
-          .eq('id', itemToDeleteId);
-
-        if (error) throw error;
-        await carregarItens(true);
-        showToast('Item excluído da lista.', 'success');
-        closeModal('modal-delete');
-      } catch (err) {
-        console.error(err);
-        showToast('Erro ao excluir item no Supabase.', 'error');
-      } finally {
-        btn.disabled = false;
-        itemToDeleteId = null;
-      }
-    }
-
-    async function restoreDefaultItems() {
-      const btn = document.getElementById('btn-confirm-restore');
-      btn.disabled = true;
-
-      try {
-        if (isLocalMode) {
-          allItems = ITENS_PADRAO.map((item, idx) => ({
-            id: idx + 1,
-            ...item,
-            created_at: new Date().toISOString()
-          }));
-          salvarItensLocal();
-          renderAll();
-          showToast('Os 48 itens originais foram restaurados.', 'success');
-          closeModal('modal-restore');
-          return;
-        }
-
-        // Remove todos os registros atuais e insere os 48 itens padrão
-        const { error: deleteError } = await supabaseClient
-          .from(TABLE_NAME)
-          .delete()
-          .neq('id', 0);
-
-        if (deleteError) throw deleteError;
-
-        const { error: insertError } = await supabaseClient
-          .from(TABLE_NAME)
-          .insert(ITENS_PADRAO);
-
-        if (insertError) throw insertError;
-
-        await carregarItens(true);
-        showToast('Os 48 itens originais foram restaurados.', 'success');
-        closeModal('modal-restore');
-      } catch (err) {
-        console.error(err);
-        showToast('Erro ao restaurar itens padrão no Supabase.', 'error');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    // =========================================================================
-    // 9. EXPORTAÇÃO CSV (UTF-8 COM BOM E SEPARADOR ';')
-    // =========================================================================
-    function exportCSV() {
-      if (allItems.length === 0) {
-        showToast('Não há itens para exportar.', 'error');
-        return;
-      }
-
-      const headers = ['Cômodo', 'Item', 'Quantidade', 'Prioridade', 'Já tem?', 'Valor Previsto (R$)', 'Valor Pago (R$)', 'Observações'];
-      const rows = getFilteredAndSortedItems().map((it) => {
-        const prev = toNumberOrNull(it.valor_previsto);
-        const pago = toNumberOrNull(it.valor_pago);
-        return [
-          it.comodo || '',
-          it.item || '',
-          it.quantidade || '',
-          it.prioridade || '',
-          it.status || 'Não',
-          prev !== null ? prev.toFixed(2).replace('.', ',') : '',
-          pago !== null ? pago.toFixed(2).replace('.', ',') : '',
-          (it.observacoes || '').replace(/\r?\n/g, ' ')
-        ];
-      });
-
-      const csvContent = '\uFEFF' + [
-        headers.join(';'),
-        ...rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
-      ].join('\n');
-
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `planejamento_casa_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      showToast('Planilha CSV exportada com sucesso.', 'success');
-    }
-
-    // =========================================================================
-    // 10. NAVEGAÇÃO, FILTROS, MODAIS E TOASTS
-    // =========================================================================
-    function selectRoom(room) {
-      selectedRoom = room;
-      renderAll();
-    }
-
-    function clearFilters() {
-      selectedRoom = 'Todos';
-      document.getElementById('filter-search').value = '';
-      document.getElementById('filter-prioridade').value = 'Todas';
-      document.getElementById('filter-status').value = 'Todos';
-      document.getElementById('filter-sort').value = 'comodo';
-      renderAll();
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      const viewLista = document.getElementById('view-lista');
-      const viewResumo = document.getElementById('view-resumo');
-      const tabLista = document.getElementById('tab-lista');
-      const tabResumo = document.getElementById('tab-resumo');
-
-      if (tab === 'lista') {
-        viewLista.classList.remove('hidden');
-        viewResumo.classList.add('hidden');
-        tabLista.className = 'pb-3 text-sm font-semibold border-b-2 border-[#b20000] text-slate-900 flex items-center gap-2 transition';
-        tabResumo.className = 'pb-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition';
-      } else {
-        viewLista.classList.add('hidden');
-        viewResumo.classList.remove('hidden');
-        tabResumo.className = 'pb-3 text-sm font-semibold border-b-2 border-[#b20000] text-slate-900 flex items-center gap-2 transition';
-        tabLista.className = 'pb-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition';
-      }
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-      lucide.createIcons();
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-      document.body.classList.remove('overflow-hidden');
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        ['modal-item', 'modal-delete', 'modal-restore', 'modal-guide'].forEach(closeModal);
-      }
+      if (!payload.item) return;
+      saveItem(payload);
     });
 
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const isError = type === 'error';
+    // Delegação de eventos para tabela e cards mobile
+    function handleItemActionClick(e) {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
 
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-medium animate-fade-in ${
-        isError
-          ? 'bg-red-50 border-red-200 text-[#b20000]'
-          : 'bg-slate-900 border-slate-800 text-white'
-      }`;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const item = items.find((it) => String(it.id) === String(id));
+      if (!item) return;
 
-      toast.innerHTML = `
-        <i data-lucide="${isError ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0 ${isError ? 'text-[#b20000]' : 'text-emerald-400'}"></i>
-        <span>${escapeHTML(message)}</span>
-      `;
-
-      container.appendChild(toast);
-      lucide.createIcons();
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => toast.remove(), 250);
-      }, 2800);
+      if (action === 'toggle-status') {
+        toggleItemStatus(item.id);
+      } else if (action === 'edit') {
+        openItemModal(item);
+      } else if (action === 'delete') {
+        openConfirmModal(
+          'Excluir item?',
+          `Deseja remover "${item.item}" da lista?`,
+          () => deleteItem(item.id)
+        );
+      }
     }
 
-    // Inicia a aplicação
+    document.getElementById('items-tbody').addEventListener('click', handleItemActionClick);
+    document.getElementById('mobile-cards-wrap').addEventListener('click', handleItemActionClick);
+
+    // Abas
+    const tabBtnLista = document.getElementById('tab-btn-lista');
+    const tabBtnResumo = document.getElementById('tab-btn-resumo');
+    const tabLista = document.getElementById('tab-lista');
+    const tabResumo = document.getElementById('tab-resumo');
+
+    tabBtnLista.addEventListener('click', () => {
+      tabBtnLista.className = 'tab-active pb-3 text-sm font-semibold inline-flex items-center gap-2 transition';
+      tabBtnResumo.className = 'pb-3 text-sm font-medium text-gray-500 hover:text-gray-800 inline-flex items-center gap-2 transition';
+      tabLista.classList.remove('hidden');
+      tabResumo.classList.add('hidden');
+    });
+
+    tabBtnResumo.addEventListener('click', () => {
+      tabBtnResumo.className = 'tab-active pb-3 text-sm font-semibold inline-flex items-center gap-2 transition';
+      tabBtnLista.className = 'pb-3 text-sm font-medium text-gray-500 hover:text-gray-800 inline-flex items-center gap-2 transition';
+      tabResumo.classList.remove('hidden');
+      tabLista.classList.add('hidden');
+    });
+
+    // Inicializar ícones e dados
+    lucide.createIcons();
     initApp();
   </script>
 </body>

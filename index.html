@@ -33,9 +33,66 @@
       background-color: rgba(17, 24, 39, 0.55);
       backdrop-filter: blur(2px);
     }
+
+    /* Tela de abertura (Splash Screen) */
+    #splash-screen {
+      background-color: #fcfcf0;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    #splash-screen.splash-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes splashFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .splash-card {
+      animation: splashFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes splashBar {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .splash-progress-fill {
+      animation: splashBar 2.2s linear forwards;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-hidden">
+
+  <!-- Tela de Abertura (Splash Screen) -->
+  <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 cursor-pointer select-none" title="Toque para entrar">
+    <div class="splash-card flex flex-col items-center text-center max-w-sm w-full space-y-5">
+      <div class="relative w-64 h-64 sm:w-72 sm:h-72 rounded-2xl overflow-hidden shadow-xl border-4 border-white bg-white flex items-center justify-center">
+        <img
+          id="splash-image"
+          src="./capa.jpg"
+          alt="Planejamento da Casa"
+          class="w-full h-full object-cover"
+        />
+        <div id="splash-fallback" class="hidden flex-col items-center justify-center text-[#b20000]">
+          <i data-lucide="home" class="w-16 h-16"></i>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Planejamento da Casa</h2>
+        <p id="splash-subtitle" class="text-xs sm:text-sm text-gray-500">Organizando cada detalhe do nosso cantinho</p>
+      </div>
+
+      <div class="w-40 h-1 bg-gray-200 rounded-full overflow-hidden">
+        <div id="splash-progress" class="splash-progress-fill h-full bg-[#b20000] rounded-full"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Header -->
   <header class="bg-white border-b border-gray-200 relative sm:sticky sm:top-0 z-30">
@@ -343,6 +400,42 @@
   <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 flex flex-col items-stretch sm:items-end gap-2 pointer-events-none"></div>
 
   <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DA IMAGEM DE ABERTURA (SPLASH SCREEN)
+    // =========================================================================
+    const SPLASH_IMAGE_URL = './fundo.jpeg'; // Coloque sua imagem na mesma pasta ou cole uma URL
+    const SPLASH_DURATION_MS = 2200;       // Tempo visível em milissegundos (2200 = 2,2s)
+
+    (function initSplash() {
+      const splash = document.getElementById('splash-screen');
+      const img = document.getElementById('splash-image');
+      const fallback = document.getElementById('splash-fallback');
+      const progress = document.getElementById('splash-progress');
+
+      if (!splash) return;
+
+      progress.style.animationDuration = `${SPLASH_DURATION_MS}ms`;
+      img.src = SPLASH_IMAGE_URL;
+
+      img.addEventListener('error', () => {
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        fallback.classList.add('flex');
+      });
+
+      let closed = false;
+      const closeSplash = () => {
+        if (closed) return;
+        closed = true;
+        splash.classList.add('splash-hide');
+        document.body.classList.remove('overflow-hidden');
+        setTimeout(() => splash.remove(), 700);
+      };
+
+      splash.addEventListener('click', closeSplash);
+      setTimeout(closeSplash, SPLASH_DURATION_MS);
+    })();
+
     // =========================================================================
     // CONFIGURAÇÃO DO SUPABASE
     // =========================================================================

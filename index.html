@@ -14,8 +14,9 @@
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background-color: #f5f5dc;
+      background-color: #fcfcf0;
       color: #111827;
+      -webkit-tap-highlight-color: transparent;
     }
     .btn-primary {
       background-color: var(--primary);
@@ -37,35 +38,35 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Header -->
-  <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+  <header class="bg-white border-b border-gray-200 relative sm:sticky sm:top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-[#b20000] text-white flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#b20000] text-white flex items-center justify-center shrink-0">
           <i data-lucide="home" class="w-5 h-5"></i>
         </div>
-        <div>
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">Planejamento da Casa</h1>
-            <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-bold text-gray-900 tracking-tight">Planejamento da Casa</h1>
+            <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-medium bg-gray-100 text-gray-600">
               <span id="sync-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
               <span id="sync-text">Conectando...</span>
             </span>
           </div>
-          <p class="text-xs text-gray-500">Controle compartilhado de itens e orçamento</p>
+          <p class="text-xs text-gray-500 hidden sm:block">Controle compartilhado de itens e orçamento</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-          <i data-lucide="download" class="w-4 h-4"></i>
+      <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+        <button id="btn-export-csv" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+          <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
           <span>Exportar CSV</span>
         </button>
-        <button id="btn-restore-defaults" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        <button id="btn-restore-defaults" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
           <span>Restaurar Padrão</span>
         </button>
-        <button id="btn-open-new" type="button" class="btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition shadow-sm">
-          <i data-lucide="plus" class="w-4 h-4"></i>
+        <button id="btn-open-new" type="button" class="col-span-2 sm:col-span-1 btn-primary inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
           <span>Novo Item</span>
         </button>
       </div>
@@ -73,42 +74,42 @@
   </header>
 
   <!-- Main -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
     <!-- KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-        <div class="flex items-center justify-between text-gray-500 text-xs font-medium uppercase tracking-wider">
-          <span>Total Previsto</span>
-          <i data-lucide="calculator" class="w-4 h-4 text-gray-400"></i>
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white border border-gray-200 rounded-xl p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-[11px] sm:text-xs font-medium uppercase tracking-wider gap-1">
+          <span class="truncate">Total Previsto</span>
+          <i data-lucide="calculator" class="w-4 h-4 text-gray-400 shrink-0"></i>
         </div>
-        <p id="kpi-previsto" class="mt-2 text-2xl font-bold text-gray-900">R$ 0,00</p>
+        <p id="kpi-previsto" class="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-gray-900 truncate">R$ 0,00</p>
       </div>
 
-      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-        <div class="flex items-center justify-between text-gray-500 text-xs font-medium uppercase tracking-wider">
-          <span>Total Já Pago</span>
-          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+      <div class="bg-white border border-gray-200 rounded-xl p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-[11px] sm:text-xs font-medium uppercase tracking-wider gap-1">
+          <span class="truncate">Total Já Pago</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
         </div>
-        <p id="kpi-pago" class="mt-2 text-2xl font-bold text-emerald-700">R$ 0,00</p>
+        <p id="kpi-pago" class="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-emerald-700 truncate">R$ 0,00</p>
       </div>
 
-      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-        <div class="flex items-center justify-between text-gray-500 text-xs font-medium uppercase tracking-wider">
-          <span>Falta Comprar</span>
-          <i data-lucide="wallet" class="w-4 h-4 text-[#b20000]"></i>
+      <div class="bg-white border border-gray-200 rounded-xl p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-[11px] sm:text-xs font-medium uppercase tracking-wider gap-1">
+          <span class="truncate">Falta Comprar</span>
+          <i data-lucide="wallet" class="w-4 h-4 text-[#b20000] shrink-0"></i>
         </div>
-        <p id="kpi-falta" class="mt-2 text-2xl font-bold text-[#b20000]">R$ 0,00</p>
+        <p id="kpi-falta" class="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold text-[#b20000] truncate">R$ 0,00</p>
       </div>
 
-      <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-        <div class="flex items-center justify-between text-gray-500 text-xs font-medium uppercase tracking-wider">
-          <span>Progresso</span>
-          <i data-lucide="bar-chart-3" class="w-4 h-4 text-gray-400"></i>
+      <div class="bg-white border border-gray-200 rounded-xl p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-[11px] sm:text-xs font-medium uppercase tracking-wider gap-1">
+          <span class="truncate">Progresso</span>
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-gray-400 shrink-0"></i>
         </div>
-        <div class="mt-2 flex items-baseline justify-between">
-          <p id="kpi-progresso-pct" class="text-2xl font-bold text-gray-900">0%</p>
-          <span id="kpi-progresso-count" class="text-xs text-gray-500">0 de 0 itens</span>
+        <div class="mt-1.5 sm:mt-2 flex items-baseline justify-between gap-1">
+          <p id="kpi-progresso-pct" class="text-lg sm:text-2xl font-bold text-gray-900">0%</p>
+          <span id="kpi-progresso-count" class="text-[11px] sm:text-xs text-gray-500 truncate">0 de 0 itens</span>
         </div>
         <div class="mt-2 w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
           <div id="kpi-progresso-bar" class="bg-[#b20000] h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
@@ -117,14 +118,14 @@
     </section>
 
     <!-- Tabs -->
-    <div class="border-b border-gray-200">
-      <nav class="flex gap-6" aria-label="Abas">
-        <button id="tab-btn-lista" type="button" class="tab-active pb-3 text-sm font-semibold inline-flex items-center gap-2 transition">
+    <div class="border-b border-gray-200 overflow-x-auto">
+      <nav class="flex gap-5 sm:gap-6 min-w-max" aria-label="Abas">
+        <button id="tab-btn-lista" type="button" class="tab-active pb-3 text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap transition">
           <i data-lucide="list-checks" class="w-4 h-4"></i>
           <span>Lista da Casa</span>
-          <span id="badge-total-itens" class="px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-700">0</span>
+          <span id="badge-total-itens" class="px-2 py-0.5 text-xs rounded-full bg-gray-200/70 text-gray-700">0</span>
         </button>
-        <button id="tab-btn-resumo" type="button" class="pb-3 text-sm font-medium text-gray-500 hover:text-gray-800 inline-flex items-center gap-2 transition">
+        <button id="tab-btn-resumo" type="button" class="pb-3 text-sm font-medium text-gray-500 hover:text-gray-800 inline-flex items-center gap-2 whitespace-nowrap transition">
           <i data-lucide="pie-chart" class="w-4 h-4"></i>
           <span>Resumo do Orçamento</span>
         </button>
@@ -166,26 +167,26 @@
       </div>
 
       <!-- Mobile Cards -->
-      <div id="mobile-cards-wrap" class="md:hidden space-y-3"></div>
+      <div id="mobile-cards-wrap" class="md:hidden space-y-3 pb-4"></div>
     </section>
 
     <!-- Tab 2: Resumo do Orçamento -->
-    <section id="tab-resumo" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <section id="tab-resumo" class="hidden space-y-5 sm:space-y-6 pb-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         <!-- Por Cômodo -->
         <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b border-gray-200 flex items-center gap-2">
+          <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-gray-200 flex items-center gap-2">
             <i data-lucide="layout-grid" class="w-4 h-4 text-[#b20000]"></i>
             <h2 class="text-sm font-semibold text-gray-900">Resumo por Cômodo</h2>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm border-collapse">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
               <thead>
-                <tr class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase">
-                  <th class="py-2.5 px-4">Cômodo</th>
-                  <th class="py-2.5 px-4 text-center">Comprados</th>
-                  <th class="py-2.5 px-4 text-right">Previsto</th>
-                  <th class="py-2.5 px-4 text-right">Pago</th>
+                <tr class="bg-gray-50 border-b border-gray-200 text-[11px] sm:text-xs font-semibold text-gray-600 uppercase">
+                  <th class="py-2.5 px-3 sm:px-4">Cômodo</th>
+                  <th class="py-2.5 px-2 sm:px-4 text-center">Comprados</th>
+                  <th class="py-2.5 px-3 sm:px-4 text-right">Previsto</th>
+                  <th class="py-2.5 px-3 sm:px-4 text-right">Pago</th>
                 </tr>
               </thead>
               <tbody id="summary-comodo-tbody" class="divide-y divide-gray-100"></tbody>
@@ -195,18 +196,18 @@
 
         <!-- Por Prioridade -->
         <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b border-gray-200 flex items-center gap-2">
+          <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-gray-200 flex items-center gap-2">
             <i data-lucide="flag" class="w-4 h-4 text-[#b20000]"></i>
             <h2 class="text-sm font-semibold text-gray-900">Resumo por Prioridade</h2>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm border-collapse">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
               <thead>
-                <tr class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase">
-                  <th class="py-2.5 px-4">Prioridade</th>
-                  <th class="py-2.5 px-4 text-center">Comprados</th>
-                  <th class="py-2.5 px-4 text-right">Previsto</th>
-                  <th class="py-2.5 px-4 text-right">Pago</th>
+                <tr class="bg-gray-50 border-b border-gray-200 text-[11px] sm:text-xs font-semibold text-gray-600 uppercase">
+                  <th class="py-2.5 px-3 sm:px-4">Prioridade</th>
+                  <th class="py-2.5 px-2 sm:px-4 text-center">Comprados</th>
+                  <th class="py-2.5 px-3 sm:px-4 text-right">Previsto</th>
+                  <th class="py-2.5 px-3 sm:px-4 text-right">Pago</th>
                 </tr>
               </thead>
               <tbody id="summary-prioridade-tbody" class="divide-y divide-gray-100"></tbody>
@@ -216,12 +217,12 @@
       </div>
 
       <!-- Orientações -->
-      <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+      <div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-sm">
         <div class="flex items-center gap-2 mb-3">
           <i data-lucide="info" class="w-4 h-4 text-[#b20000]"></i>
           <h2 class="text-sm font-semibold text-gray-900">Como usar o planejamento</h2>
         </div>
-        <ol class="list-decimal list-inside space-y-1.5 text-sm text-gray-700">
+        <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-gray-700 leading-relaxed">
           <li>Preencha os valores previstos e pagos na aba Lista da Casa conforme pesquisarem os preços.</li>
           <li>Clique diretamente no status de cada item para alternar rapidamente entre <strong>Não</strong>, <strong>Parcial</strong> e <strong>Sim</strong>.</li>
           <li>Comece pelos itens marcados como <strong>Essencial</strong> e deixe os demais para quando couber no orçamento.</li>
@@ -233,20 +234,20 @@
   </main>
 
   <!-- Modal Criar / Editar Item -->
-  <div id="item-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-xl border border-gray-200 w-full max-w-lg max-h-[92vh] overflow-y-auto">
-      <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+  <div id="item-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-xl shadow-xl border border-gray-200 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
         <h3 id="modal-title" class="text-base font-bold text-gray-900">Novo Item</h3>
-        <button id="btn-close-modal" type="button" class="p-1 text-gray-400 hover:text-gray-700 rounded-lg">
+        <button id="btn-close-modal" type="button" class="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="item-form" class="p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <form id="item-form" class="p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
           <div>
             <label for="field-comodo" class="block text-xs font-semibold text-gray-700 mb-1">Cômodo *</label>
-            <select id="field-comodo" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]">
+            <select id="field-comodo" required class="w-full rounded-lg border border-gray-300 px-3 py-2.5 sm:py-2 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]">
               <option value="Quarto">Quarto</option>
               <option value="Cozinha">Cozinha</option>
               <option value="Banheiro">Banheiro</option>
@@ -258,19 +259,19 @@
           </div>
           <div>
             <label for="field-quantidade" class="block text-xs font-semibold text-gray-700 mb-1">Quantidade</label>
-            <input id="field-quantidade" type="text" placeholder="Ex: 1, 2, 1 conjunto" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
+            <input id="field-quantidade" type="text" placeholder="Ex: 1, 2, 1 conjunto" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 sm:py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
           </div>
         </div>
 
         <div>
           <label for="field-item" class="block text-xs font-semibold text-gray-700 mb-1">Nome do Item *</label>
-          <input id="field-item" type="text" required placeholder="Ex: Geladeira, Jogo de lençol..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
+          <input id="field-item" type="text" required placeholder="Ex: Geladeira, Jogo de lençol..." class="w-full rounded-lg border border-gray-300 px-3 py-2.5 sm:py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-2 gap-3.5 sm:gap-4">
           <div>
             <label for="field-prioridade" class="block text-xs font-semibold text-gray-700 mb-1">Prioridade *</label>
-            <select id="field-prioridade" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]">
+            <select id="field-prioridade" required class="w-full rounded-lg border border-gray-300 px-3 py-2.5 sm:py-2 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]">
               <option value="Essencial">Essencial</option>
               <option value="Importante">Importante</option>
               <option value="Pode esperar">Pode esperar</option>
@@ -278,7 +279,7 @@
           </div>
           <div>
             <label for="field-status" class="block text-xs font-semibold text-gray-700 mb-1">Já tem? *</label>
-            <select id="field-status" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]">
+            <select id="field-status" required class="w-full rounded-lg border border-gray-300 px-3 py-2.5 sm:py-2 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]">
               <option value="Não">Não</option>
               <option value="Parcial">Parcial</option>
               <option value="Sim">Sim</option>
@@ -286,27 +287,27 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-2 gap-3.5 sm:gap-4">
           <div>
             <label for="field-previsto" class="block text-xs font-semibold text-gray-700 mb-1">Valor Previsto (R$)</label>
-            <input id="field-previsto" type="number" step="0.01" min="0" placeholder="0,00" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
+            <input id="field-previsto" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 sm:py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
           </div>
           <div>
             <label for="field-pago" class="block text-xs font-semibold text-gray-700 mb-1">Valor Pago (R$)</label>
-            <input id="field-pago" type="number" step="0.01" min="0" placeholder="0,00" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
+            <input id="field-pago" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 sm:py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]" />
           </div>
         </div>
 
         <div>
           <label for="field-observacoes" class="block text-xs font-semibold text-gray-700 mb-1">Observações</label>
-          <textarea id="field-observacoes" rows="2" placeholder="Link, modelo, medidas ou anotações..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]"></textarea>
+          <textarea id="field-observacoes" rows="2" placeholder="Link, modelo, medidas ou anotações..." class="w-full rounded-lg border border-gray-300 px-3 py-2.5 sm:py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#b20000]/20 focus:border-[#b20000]"></textarea>
         </div>
 
-        <div class="pt-2 flex items-center justify-end gap-2 border-t border-gray-100">
-          <button id="btn-cancel-modal" type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-gray-100">
+          <button id="btn-cancel-modal" type="button" class="flex-1 sm:flex-none px-4 py-2.5 sm:py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
             Cancelar
           </button>
-          <button id="btn-save-item" type="submit" class="btn-primary px-4 py-2 text-sm font-medium rounded-lg transition inline-flex items-center gap-1.5">
+          <button id="btn-save-item" type="submit" class="flex-1 sm:flex-none btn-primary px-4 py-2.5 sm:py-2 text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-1.5">
             <i data-lucide="save" class="w-4 h-4"></i>
             <span>Salvar</span>
           </button>
@@ -328,10 +329,10 @@
         </div>
       </div>
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button id="btn-confirm-cancel" type="button" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+        <button id="btn-confirm-cancel" type="button" class="flex-1 sm:flex-none px-3.5 py-2.5 sm:py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
           Cancelar
         </button>
-        <button id="btn-confirm-ok" type="button" class="btn-primary px-3.5 py-2 text-xs font-medium rounded-lg">
+        <button id="btn-confirm-ok" type="button" class="flex-1 sm:flex-none btn-primary px-3.5 py-2.5 sm:py-2 text-xs font-medium rounded-lg">
           Confirmar
         </button>
       </div>
@@ -339,11 +340,11 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 flex flex-col items-stretch sm:items-end gap-2 pointer-events-none"></div>
 
   <script>
     // =========================================================================
-    // CONFIGURAÇÃO DO SUPABASE — SUBSTITUA PELOS SEUS DADOS
+    // CONFIGURAÇÃO DO SUPABASE
     // =========================================================================
     const SUPABASE_URL = 'https://xnorfgjsmxrikwqtroed.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_p2f6I2-P_xcCNAvDGuBPAA_QZwXhC1U';
@@ -459,8 +460,19 @@
       return isNaN(num) ? null : num;
     }
 
+    // Ordenação: pendentes no topo (novos itens acima dos iniciais) e "Sim" no final
     function sortItemsStable() {
-      items.sort((a, b) => Number(a.id) - Number(b.id));
+      items.sort((a, b) => {
+        const aDone = a.status === 'Sim' ? 1 : 0;
+        const bDone = b.status === 'Sim' ? 1 : 0;
+        if (aDone !== bDone) return aDone - bDone;
+
+        const aTime = a.created_at ? new Date(a.created_at).getTime() : 0;
+        const bTime = b.created_at ? new Date(b.created_at).getTime() : 0;
+        if (aTime !== bTime) return bTime - aTime;
+
+        return Number(a.id) - Number(b.id);
+      });
     }
 
     function upsertLocalItem(record) {
@@ -494,7 +506,7 @@
       const text = document.getElementById('sync-text');
       text.textContent = label;
 
-      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium';
+      badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-medium';
       dot.className = 'w-2 h-2 rounded-full';
 
       if (mode === 'online') {
@@ -513,7 +525,7 @@
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
       const bg = type === 'error' ? 'bg-[#b20000] text-white' : 'bg-gray-900 text-white';
-      toast.className = `${bg} px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium flex items-center gap-2 pointer-events-auto transition-opacity duration-300`;
+      toast.className = `${bg} px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium flex items-center justify-center sm:justify-start gap-2 pointer-events-auto transition-opacity duration-300`;
       toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
@@ -529,7 +541,7 @@
     }
 
     function getStatusBadgeClass(status) {
-      if (status === 'Sim') return 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100';
+      if (status === 'Sim') return 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200/80';
       if (status === 'Parcial') return 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100';
       return 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200';
     }
@@ -550,7 +562,7 @@
           useSupabase = true;
           await loadFromSupabase();
           subscribeRealtime();
-          setSyncStatus('online', 'Sincronizado (Supabase)');
+          setSyncStatus('online', 'Sincronizado');
           return;
         } catch (err) {
           console.error('Erro ao conectar Supabase:', err);
@@ -561,7 +573,7 @@
 
       useSupabase = false;
       loadFromLocalStorage();
-      setSyncStatus('local', 'Modo Local (sem Supabase)');
+      setSyncStatus('local', 'Modo Local');
     }
 
     async function loadFromSupabase() {
@@ -623,7 +635,8 @@
         }
       }
       if (!items || items.length === 0) {
-        items = DEFAULT_ITEMS.map((item, idx) => ({ id: idx + 1, ...item }));
+        const seedTime = new Date().toISOString();
+        items = DEFAULT_ITEMS.map((item, idx) => ({ id: idx + 1, created_at: seedTime, ...item }));
         saveLocalStorage();
       }
       sortItemsStable();
@@ -659,7 +672,7 @@
               .single();
             if (error) throw error;
             upsertLocalItem(data);
-            showToast('Item adicionado com sucesso.');
+            showToast('Item adicionado no topo da lista.');
           }
         } else {
           if (isEdit) {
@@ -667,8 +680,8 @@
             showToast('Item atualizado localmente.');
           } else {
             const nextId = items.length ? Math.max(...items.map((i) => Number(i.id) || 0)) + 1 : 1;
-            upsertLocalItem({ id: nextId, ...payload });
-            showToast('Item adicionado localmente.');
+            upsertLocalItem({ id: nextId, created_at: new Date().toISOString(), ...payload });
+            showToast('Item adicionado no topo da lista.');
           }
         }
 
@@ -746,7 +759,8 @@
           if (insError) throw insError;
           items = data || [];
         } else {
-          items = DEFAULT_ITEMS.map((item, idx) => ({ id: idx + 1, ...item }));
+          const seedTime = new Date().toISOString();
+          items = DEFAULT_ITEMS.map((item, idx) => ({ id: idx + 1, created_at: seedTime, ...item }));
           saveLocalStorage();
         }
         sortItemsStable();
@@ -803,81 +817,95 @@
       emptyState.classList.add('hidden');
       desktopWrap.classList.remove('md:hidden');
 
-      tbody.innerHTML = items.map((it) => `
-        <tr class="hover:bg-gray-50/80 transition ${it.status === 'Sim' ? 'bg-emerald-50/20' : ''}">
-          <td class="py-3 px-4 font-medium text-gray-700 whitespace-nowrap">${escapeHtml(it.comodo)}</td>
-          <td class="py-3 px-4 font-medium text-gray-900 ${it.status === 'Sim' ? 'line-through text-gray-400' : ''}">${escapeHtml(it.item)}</td>
-          <td class="py-3 px-4 text-gray-600 whitespace-nowrap">${escapeHtml(it.quantidade || '—')}</td>
-          <td class="py-3 px-4 whitespace-nowrap">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPriorityBadgeClass(it.prioridade)}">
-              ${escapeHtml(it.prioridade)}
-            </span>
-          </td>
-          <td class="py-3 px-4 whitespace-nowrap">
-            <button type="button" data-action="toggle-status" data-id="${escapeHtml(it.id)}" title="Clique para alterar status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition ${getStatusBadgeClass(it.status)}">
-              <span>${escapeHtml(it.status)}</span>
-            </button>
-          </td>
-          <td class="py-3 px-4 text-right text-gray-700 whitespace-nowrap">${formatCurrency(it.valor_previsto)}</td>
-          <td class="py-3 px-4 text-right font-medium text-emerald-700 whitespace-nowrap">${formatCurrency(it.valor_pago)}</td>
-          <td class="py-3 px-4 text-xs text-gray-500 max-w-xs truncate" title="${escapeHtml(it.observacoes || '')}">${escapeHtml(it.observacoes || '—')}</td>
-          <td class="py-3 px-4 text-right whitespace-nowrap">
-            <div class="inline-flex items-center gap-1">
-              <button type="button" data-action="edit" data-id="${escapeHtml(it.id)}" title="Editar" class="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
+      tbody.innerHTML = items.map((it) => {
+        const isDone = it.status === 'Sim';
+        const rowBg = isDone ? 'bg-[#eaf8ee] hover:bg-[#dff4e6]' : 'bg-white hover:bg-gray-50/80';
+
+        return `
+          <tr class="transition ${rowBg}">
+            <td class="py-3 px-4 font-medium text-gray-700 whitespace-nowrap">${escapeHtml(it.comodo)}</td>
+            <td class="py-3 px-4 font-medium ${isDone ? 'line-through text-gray-500' : 'text-gray-900'}">${escapeHtml(it.item)}</td>
+            <td class="py-3 px-4 text-gray-600 whitespace-nowrap">${escapeHtml(it.quantidade || '—')}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPriorityBadgeClass(it.prioridade)}">
+                ${escapeHtml(it.prioridade)}
+              </span>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <button type="button" data-action="toggle-status" data-id="${escapeHtml(it.id)}" title="Clique para alterar status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition ${getStatusBadgeClass(it.status)}">
+                <span>${escapeHtml(it.status)}</span>
               </button>
-              <button type="button" data-action="delete" data-id="${escapeHtml(it.id)}" title="Excluir" class="p-1.5 text-gray-500 hover:text-[#b20000] hover:bg-red-50 rounded-lg transition">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </td>
+            <td class="py-3 px-4 text-right text-gray-700 whitespace-nowrap">${formatCurrency(it.valor_previsto)}</td>
+            <td class="py-3 px-4 text-right font-medium text-emerald-700 whitespace-nowrap">${formatCurrency(it.valor_pago)}</td>
+            <td class="py-3 px-4 text-xs text-gray-500 max-w-xs truncate" title="${escapeHtml(it.observacoes || '')}">${escapeHtml(it.observacoes || '—')}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-action="edit" data-id="${escapeHtml(it.id)}" title="Editar" class="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-black/5 rounded-lg transition">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(it.id)}" title="Excluir" class="p-1.5 text-gray-500 hover:text-[#b20000] hover:bg-red-50 rounded-lg transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileWrap.innerHTML = items.map((it) => {
+        const isDone = it.status === 'Sim';
+        const cardStyle = isDone
+          ? 'bg-[#eaf8ee] border-emerald-200'
+          : 'bg-white border-gray-200';
+        const dividerStyle = isDone ? 'border-emerald-200/70' : 'border-gray-100';
+        const obsStyle = isDone ? 'bg-white/70 text-gray-600' : 'bg-gray-50 text-gray-500';
+
+        return `
+          <div class="${cardStyle} border rounded-xl p-4 shadow-sm space-y-3 transition-colors">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">${escapeHtml(it.comodo)}</span>
+                <h3 class="text-sm font-bold mt-0.5 break-words ${isDone ? 'line-through text-gray-500' : 'text-gray-900'}">${escapeHtml(it.item)}</h3>
+              </div>
+              <button type="button" data-action="toggle-status" data-id="${escapeHtml(it.id)}" class="shrink-0 inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold transition ${getStatusBadgeClass(it.status)}">
+                ${escapeHtml(it.status)}
               </button>
             </div>
-          </td>
-        </tr>
-      `).join('');
 
-      mobileWrap.innerHTML = items.map((it) => `
-        <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm space-y-3 ${it.status === 'Sim' ? 'border-emerald-200 bg-emerald-50/15' : ''}">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">${escapeHtml(it.comodo)}</span>
-              <h3 class="text-sm font-bold text-gray-900 mt-0.5 ${it.status === 'Sim' ? 'line-through text-gray-400' : ''}">${escapeHtml(it.item)}</h3>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium ${getPriorityBadgeClass(it.prioridade)}">
+                ${escapeHtml(it.prioridade)}
+              </span>
+              <span class="text-gray-600">Qtd: <strong>${escapeHtml(it.quantidade || '—')}</strong></span>
             </div>
-            <button type="button" data-action="toggle-status" data-id="${escapeHtml(it.id)}" class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold transition ${getStatusBadgeClass(it.status)}">
-              ${escapeHtml(it.status)}
-            </button>
-          </div>
 
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full font-medium ${getPriorityBadgeClass(it.prioridade)}">
-              ${escapeHtml(it.prioridade)}
-            </span>
-            <span class="text-gray-600">Qtd: <strong>${escapeHtml(it.quantidade || '—')}</strong></span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100 text-xs">
-            <div>
-              <span class="text-gray-500 block">Previsto</span>
-              <span class="font-semibold text-gray-900">${formatCurrency(it.valor_previsto)}</span>
+            <div class="grid grid-cols-2 gap-3 pt-2.5 border-t ${dividerStyle} text-xs">
+              <div>
+                <span class="text-gray-500 block">Previsto</span>
+                <span class="font-semibold text-gray-900 text-sm">${formatCurrency(it.valor_previsto)}</span>
+              </div>
+              <div>
+                <span class="text-gray-500 block">Pago</span>
+                <span class="font-semibold text-emerald-700 text-sm">${formatCurrency(it.valor_pago)}</span>
+              </div>
             </div>
-            <div>
-              <span class="text-gray-500 block">Pago</span>
-              <span class="font-semibold text-emerald-700">${formatCurrency(it.valor_pago)}</span>
+
+            ${it.observacoes ? `<p class="text-xs ${obsStyle} rounded-lg px-3 py-2 break-words leading-relaxed">${escapeHtml(it.observacoes)}</p>` : ''}
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t ${dividerStyle}">
+              <button type="button" data-action="edit" data-id="${escapeHtml(it.id)}" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>Editar</span>
+              </button>
+              <button type="button" data-action="delete" data-id="${escapeHtml(it.id)}" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#b20000] bg-red-50 border border-red-100 hover:bg-red-100 rounded-lg transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Excluir</span>
+              </button>
             </div>
           </div>
-
-          ${it.observacoes ? `<p class="text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2">${escapeHtml(it.observacoes)}</p>` : ''}
-
-          <div class="flex items-center justify-end gap-2 pt-1 border-t border-gray-100">
-            <button type="button" data-action="edit" data-id="${escapeHtml(it.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg">
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-              <span>Editar</span>
-            </button>
-            <button type="button" data-action="delete" data-id="${escapeHtml(it.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#b20000] bg-red-50 hover:bg-red-100 rounded-lg">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              <span>Excluir</span>
-            </button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderSummary() {
@@ -907,10 +935,10 @@
 
       const renderRows = (rows) => rows.map((r) => `
         <tr class="hover:bg-gray-50">
-          <td class="py-2.5 px-4 font-medium text-gray-900">${escapeHtml(r.label)}</td>
-          <td class="py-2.5 px-4 text-center text-gray-600">${r.done}/${r.total}</td>
-          <td class="py-2.5 px-4 text-right text-gray-700">${formatCurrencyZero(r.previsto)}</td>
-          <td class="py-2.5 px-4 text-right font-medium text-emerald-700">${formatCurrencyZero(r.pago)}</td>
+          <td class="py-2.5 px-3 sm:px-4 font-medium text-gray-900 whitespace-nowrap">${escapeHtml(r.label)}</td>
+          <td class="py-2.5 px-2 sm:px-4 text-center text-gray-600 whitespace-nowrap">${r.done}/${r.total}</td>
+          <td class="py-2.5 px-3 sm:px-4 text-right text-gray-700 whitespace-nowrap">${formatCurrencyZero(r.previsto)}</td>
+          <td class="py-2.5 px-3 sm:px-4 text-right font-medium text-emerald-700 whitespace-nowrap">${formatCurrencyZero(r.pago)}</td>
         </tr>
       `).join('');
 
@@ -1068,15 +1096,15 @@
     const tabResumo = document.getElementById('tab-resumo');
 
     tabBtnLista.addEventListener('click', () => {
-      tabBtnLista.className = 'tab-active pb-3 text-sm font-semibold inline-flex items-center gap-2 transition';
-      tabBtnResumo.className = 'pb-3 text-sm font-medium text-gray-500 hover:text-gray-800 inline-flex items-center gap-2 transition';
+      tabBtnLista.className = 'tab-active pb-3 text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap transition';
+      tabBtnResumo.className = 'pb-3 text-sm font-medium text-gray-500 hover:text-gray-800 inline-flex items-center gap-2 whitespace-nowrap transition';
       tabLista.classList.remove('hidden');
       tabResumo.classList.add('hidden');
     });
 
     tabBtnResumo.addEventListener('click', () => {
-      tabBtnResumo.className = 'tab-active pb-3 text-sm font-semibold inline-flex items-center gap-2 transition';
-      tabBtnLista.className = 'pb-3 text-sm font-medium text-gray-500 hover:text-gray-800 inline-flex items-center gap-2 transition';
+      tabBtnResumo.className = 'tab-active pb-3 text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap transition';
+      tabBtnLista.className = 'pb-3 text-sm font-medium text-gray-500 hover:text-gray-800 inline-flex items-center gap-2 whitespace-nowrap transition';
       tabResumo.classList.remove('hidden');
       tabLista.classList.add('hidden');
     });
